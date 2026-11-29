@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
@@ -1230,6 +1230,8 @@ if(hit){v.tracks=JSON.stringify(b);_brokenIds.add(String(v.id));}}catch{}
 const btn=document.getElementById('fixObjBtn');if(btn){btn.style.display=(isAdmin&&_brokenIds.size)?'':'none';btn.textContent='崩れた題名を直す（'+_brokenIds.size+'件）';}
 return list;
 }
+let _fresh=true;let _freshT=0;
+function freshDone(){_fresh=true;clearTimeout(_freshT);}
 async function loadVideos(force=false){
 if(cachedVideos&&!force)return cachedVideos;
 if(!force){
@@ -1237,13 +1239,15 @@ try{
 const cached=localStorage.getItem('videos_ls_cache');
 if(cached){
 cachedVideos=fixObjTitles(JSON.parse(cached));
+_fresh=false;clearTimeout(_freshT);_freshT=setTimeout(()=>{if(!_fresh){freshDone();try{renderList();renderTabs();}catch{}}},12000);
 gasGet({action:'getVideos',token}).then(data=>{
+freshDone();
 if(Array.isArray(data)){
 cachedVideos=fixObjTitles(data);
 try{localStorage.setItem('videos_ls_cache',JSON.stringify(data));}catch{}
 renderList();
-}
-}).catch(()=>{});
+}else{try{renderList();renderTabs();}catch{}}
+}).catch(()=>{freshDone();try{renderList();renderTabs();}catch{}});
 return cachedVideos;
 }
 }catch{}
@@ -1278,7 +1282,7 @@ cfg=loadConfig();
 const t=document.getElementById('tabs');
 if(currentGenre!=='すべて')currentSide=isOG(currentGenre)?'og':'st';
 document.querySelectorAll('#sideSeg button').forEach(b=>b.classList.toggle('on',b.dataset.side===currentSide));
-t.innerHTML=cfg.genres.filter(g=>g==='すべて'||(currentSide==='og')===!!isOG(g)).map(g=>{const pr=progressFor(g);return `<button class="tab ${currentGenre===g?'active':''}" data-g="${esc(g)}">${esc(isOG(g)?(g.slice(OGP.length).replace(/^[（(]/,'').replace(/[）)]$/,'')||g):g)}${pr?`<span class="tab-prog${pr.done===pr.total?' full':''}">${pr.done===pr.total?'✓':pr.done+'/'+pr.total}</span>`:''}</button>`;}).join('');
+t.innerHTML=cfg.genres.filter(g=>g==='すべて'||(currentSide==='og')===!!isOG(g)).map(g=>{const pr=_fresh?progressFor(g):null;return `<button class="tab ${currentGenre===g?'active':''}" data-g="${esc(g)}">${esc(isOG(g)?(g.slice(OGP.length).replace(/^[（(]/,'').replace(/[）)]$/,'')||g):g)}${pr?`<span class="tab-prog${pr.done===pr.total?' full':''}">${pr.done===pr.total?'✓':pr.done+'/'+pr.total}</span>`:''}</button>`;}).join('');
 document.querySelectorAll('#sideSeg button').forEach(b=>{b.onclick=()=>{currentSide=b.dataset.side;currentGenre='すべて';currentSubgenre='すべて';renderTabs();renderSubtabs();renderList();syncFilterSheet();};});
 t.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{currentGenre=b.dataset.g;currentSubgenre='すべて';renderTabs();renderSubtabs();renderList();syncFilterSheet();}));
 }
@@ -1660,10 +1664,10 @@ const by=new Map();data.forEach((it,i)=>{const k=seriesKey(it.title);const key=k
 const out=[];[...by.entries()].forEach(([k,g])=>{if(g.items.length>=2){const label=commonPrefix(g.items.map(x=>String(x.title)))||g.items[0].title;g.items.forEach((it,j)=>_sr.set(it.id,{k,first:j===0,n:g.items.length,label}));}g.items.forEach(it=>out.push(it));});
 data=out;
 }
-{const so=document.getElementById('sortSizeOpt');if(so){so.hidden=!isAdmin;so.disabled=!isAdmin;}}
+{if(!window._sizeOpt)window._sizeOpt=document.getElementById('sortSizeOpt');const so=window._sizeOpt;if(so){if(!isAdmin&&so.parentNode){const sel=so.parentNode;if(sel.value==='size_big'){sel.value='default';sortOrder='default';}sel.removeChild(so);}else if(isAdmin&&!so.parentNode){const sel=document.getElementById('sortSelect');if(sel)sel.appendChild(so);}}}
 lastShown=data.map(d=>d.id);
 updateProgressLine(data);
-{let _n=0;data.forEach(it=>{try{_n+=parseTracks(it).length;}catch{}});document.getElementById('listCount').textContent=data.length+' 件'+(_n?'（収録内容 '+_n+' 行）':'');}
+{let _n=0;data.forEach(it=>{try{_n+=parseTracks(it).length;}catch{}});document.getElementById('listCount').textContent=_fresh?(data.length+' 件'+(_n?'（収録内容 '+_n+' 行）':'')):'読み込み中…';}
 window._shown=data;if(!data.length){list.innerHTML='<div class="empty"><div class="empty-icon"></div><div style="font-size:14px">該当する動画がありません</div></div>';return;}
 let _tl='';list.innerHTML=data.map((item,idx)=>{
 let hd='';const _g=_sr.get(item.id);if(_g&&_g.first)hd='<div class="sr-h" data-sr="'+esc(_g.k)+'"><span>'+esc(_g.label)+'</span><span class="sr-n">'+_g.n+'件 '+(_srOpen.has(_g.k)?'－':'＋')+'</span></div>';if(sortOrder==='timeline'){const g=gd(item),m=/^(\d{4})\D+(\d{1,2})/.exec(g);const tk=m?m[1]+'年'+Number(m[2])+'月':'日付なし';if(tk!==_tl){_tl=tk;hd='<div class="tl-h">'+tk+'</div>';}}
@@ -3884,6 +3888,7 @@ body.v-list .card-main{padding-top:6px!important;padding-bottom:6px!important}
 body.dim-chk .card.checked{opacity:.45}
 #topBtn{position:fixed;right:14px;bottom:18px;width:38px;height:38px;border:1px solid #f4c9d9;background:#fff;color:#c95a88;font-size:16px;font-weight:700;border-radius:6px;display:none;align-items:center;justify-content:center;z-index:800;cursor:pointer;font-family:inherit}
 #topBtn.on{display:flex}
+body:has(#detailModal:not(.hidden)) #topBtn{display:none!important}
 .ds-row{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #f1e3ea;font-size:14px;font-weight:600;color:#4b5563}
 .ds-seg{display:flex;border:1px solid #f4c9d9;border-radius:6px;overflow:hidden}
 .ds-seg button{border:none;background:#fff;color:#8b8f99;font:inherit;font-size:12px;font-weight:700;padding:6px 12px;cursor:pointer;border-left:1px solid #f4c9d9}
