@@ -336,6 +336,8 @@ body.admin .prof-edit{display:block}
 <div class="drawer-ov" id="drawerOv" data-act="close-menu"></div>
 <nav class="drawer" id="drawer" aria-label="メニュー">
   <div class="drawer-head"><span class="drawer-title">メニュー</span><button class="x-btn" data-act="close-menu">✕</button></div>
+  <a class="drawer-item mrlink" target="_blank" rel="noopener" href='https://noyu-web.github.io/video-list/#s={"f":1}'><span>所持リスト①を検索</span><span class="chev">›</span></a>
+  <a class="drawer-item mrlink" target="_blank" rel="noopener" href='https://noyu-web.github.io/video-list/videolist2/#s={"f":1}'><span>所持リスト②を検索</span><span class="chev">›</span></a>
   <button class="drawer-item" data-act="open-price"><span>料金表</span><span class="chev">›</span></button>
   <button class="drawer-item" data-act="go" data-target="#secMust"><span>必読</span><span class="chev">›</span></button>
   <button class="drawer-item" data-act="go" data-target="#secLink"><span>LINK</span><span class="chev">›</span></button>
@@ -930,7 +932,7 @@ function applyData(data){
     raw={...data};srvUpdated=String(data.updatedAt||'');
     const L=parseVal(data.links),M=parseVal(data.mustread),R=parseVal(data.rules);
     if(Array.isArray(L)&&L.length){
-      contents.links=L.map(l=>l&&l.name==='所持リスト'?{...l,name:'所持リスト①'}:l);
+      contents.links=L;
     }
     if(String(data.mustreadVer||'')===MUST_VER&&Array.isArray(M)&&M.length)contents.mustread=M;
     if(Array.isArray(R)&&R.length)contents.rules=R;
@@ -1261,13 +1263,14 @@ const hash=()=>{let h=0;const t=JSON.stringify((contents.mustread||[]).map(x=>[x
 const acked=()=>{try{return localStorage.getItem(K)===hash();}catch{return false;}};
 const ov=()=>document.getElementById('mrOv');
 document.addEventListener('click',e=>{
-const a=e.target.closest('#linkList a.slim');if(!a)return;
+const a=e.target.closest('#linkList a.slim,#drawer a.mrlink');if(!a)return;
 const name=(a.querySelector('.slim-name')||a).textContent||'';
 if(!/^所持リスト/.test(name.trim()))return;
 if(acked())return;
 e.preventDefault();pend=a.href;ov().classList.add('on');
 },true);
 document.addEventListener('click',e=>{
+if(e.target.closest('#drawer a.mrlink')&&acked())closeMenu();
 if(e.target.closest('#mrYes')){ov().classList.remove('on');try{localStorage.setItem(K,hash());}catch{}
 const u=pend;pend=null;if(u){const w=window.open(u,'_blank');if(w){try{w.opener=null;}catch{}}else location.href=u;}}
 else if(e.target.closest('#mrNo')){ov().classList.remove('on');pend=null;const t=document.getElementById('secMust');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -1277,3 +1280,4 @@ else if(e.target.closest('#mrNo')){ov().classList.remove('on');pend=null;const t
 <div id="mrOv"><div id="mrBox"><div class="mt">必読は読みましたか？</div><div class="md">所持リストを開く前に、必読の内容をご確認ください。<br>「はい」を押すと、必読の内容を確認したものとみなします。</div><div class="mb"><button type="button" class="no" id="mrNo">いいえ</button><button type="button" id="mrYes">はい</button></div></div></div>
 </body>
 </html>
+
