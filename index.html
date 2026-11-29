@@ -424,16 +424,6 @@ body.kana-on #cardList{padding-right:28px}
 #cfBox .cf-n{background:#fff;border:1px solid #f4c9d9;color:#c95a88}
 #cfBox .cf-y{background:#e0558f;border:1px solid #e0558f;color:#fff}
 </style>
-<style id="hbCss">
-#hbBtn{background:none;border:1px solid #f4c9d9;border-radius:6px;width:36px;height:34px;margin-right:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
-#hbBtn span{display:block;width:16px;height:2px;background:#e0558f}
-#hbOv{position:fixed;inset:0;background:rgba(51,51,51,.35);z-index:9998;display:none}
-#hbOv.on{display:block}
-#hbDr{position:fixed;top:0;left:0;bottom:0;width:min(74vw,280px);background:#fff;z-index:9999;transform:translateX(-100%);transition:transform .2s;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
-#hbDr.on{transform:none}
-#hbDr .hh{padding:0 18px 12px;border-bottom:1px solid #f4c9d9;font-size:14px;font-weight:800;color:#e0558f;letter-spacing:.12em}
-#hbDr button.it{display:flex;justify-content:space-between;width:100%;padding:16px 18px;background:none;border:none;border-bottom:1px solid #f4c9d9;font-size:16px;font-weight:700;color:#c2185b;cursor:pointer;font-family:inherit;text-align:left}
-</style>
 </head>
 <body>
 
@@ -446,7 +436,6 @@ body.kana-on #cardList{padding-right:28px}
 <button class="search-btn" id="searchBtn">検索<span class="fb" id="filterBadge">0</span></button>
 </div>
 </header>
-<div id="hbOv"></div><nav id="hbDr"><div class="hh">メニュー</div><button type="button" class="it" id="hbSearch"><span>検索</span><span>›</span></button></nav>
 
 <div class="side-seg" id="sideSeg"><button type="button" data-side="st">SixTONES</button><button type="button" data-side="og">SixTONES以外</button></div>
 <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
@@ -4234,14 +4223,32 @@ window._openEx=openEx;
 })();
 </script>
 <script>
-(function(){var h=document.querySelector('header .header-left');if(!h)return;
-var b=document.createElement('button');b.id='hbBtn';b.type='button';b.setAttribute('aria-label','メニュー');b.innerHTML='<span></span><span></span><span></span>';h.insertBefore(b,h.firstChild);h.style.display='flex';h.style.alignItems='center';
-var ov=document.getElementById('hbOv'),dr=document.getElementById('hbDr');
-function c(){ov.classList.remove('on');dr.classList.remove('on');}
-b.onclick=function(){ov.classList.add('on');dr.classList.add('on');};
-ov.onclick=c;
-document.getElementById('hbSearch').onclick=function(){c();document.getElementById('searchBtn').click();};
+(function(){try{var m=/^#s=(.+)$/.exec(location.hash);if(!m||!JSON.parse(decodeURIComponent(m[1])).f)return;var n=0,t=setInterval(function(){var b=document.getElementById("searchBtn");if(b||++n>40){clearInterval(t);if(b)b.click();}},150);}catch(e){}})();
+</script>
+<script>
+(function(){var nb=document.getElementById('trashPurgeAllBtn');if(!nb)return;
+var b=document.createElement('button');b.type='button';b.id='trashRestoreAllBtn';b.className='btn-save';b.style.cssText='width:100%;margin-bottom:12px';b.textContent='ごみ箱の中身を全部戻す';
+var pg=document.createElement('div');pg.id='trashRestoreProg';pg.style.cssText='font-size:13px;color:var(--pink-dark);margin-bottom:12px;display:none;line-height:1.6';
+var lst=document.getElementById('trashList');lst.parentNode.insertBefore(b,lst);lst.parentNode.insertBefore(pg,lst);
+var busy=false;
+b.onclick=async function(){
+if(busy||!_trash.length)return;
+var items=_trash.slice();
+if(!confirm('ごみ箱の'+items.length+'件を全部戻します。完了まで画面を閉じずにお待ちください。よろしいですか？'))return;
+busy=true;b.disabled=true;nb.disabled=true;pg.style.display='block';
+var ok=0,ex=0,ng=0,fails=[];
+for(var i=0;i<items.length;i++){
+pg.textContent=(i+1)+' / '+items.length+' 件 処理中…（閉じずにお待ちください）';
+var t=items[i],d=null;
+for(var k=0;k<3&&!(d&&(d.ok||d.error==='exists'));k++){try{d=await gasWrite({action:'restoreTrash',list:CHECK_LIST,id:t.id});}catch(e){d=null;}if(gasOld(d)){busy=false;b.disabled=false;nb.disabled=false;return;}}
+if(d&&d.ok)ok++;else if(d&&d.error==='exists')ex++;else{ng++;fails.push(t.title||'');}
+}
+await reloadAfterRestore();await openTrash();
+busy=false;b.disabled=false;nb.disabled=false;pg.style.display='block';
+pg.textContent=ok+'件を戻しました'+(ex?'／同じIDがすでにあり'+ex+'件はそのまま':'')+(ng?'／'+ng+'件失敗（ごみ箱に残っています）':'');
+};
 })();
 </script>
 </body>
 </html>
+
