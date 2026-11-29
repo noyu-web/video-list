@@ -424,6 +424,16 @@ body.kana-on #cardList{padding-right:28px}
 #cfBox .cf-n{background:#fff;border:1px solid #f4c9d9;color:#c95a88}
 #cfBox .cf-y{background:#e0558f;border:1px solid #e0558f;color:#fff}
 </style>
+<style id="hbCss">
+#hbBtn{background:none;border:1px solid #f4c9d9;border-radius:6px;width:36px;height:34px;margin-right:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
+#hbBtn span{display:block;width:16px;height:2px;background:#e0558f}
+#hbOv{position:fixed;inset:0;background:rgba(51,51,51,.35);z-index:9998;display:none}
+#hbOv.on{display:block}
+#hbDr{position:fixed;top:0;left:0;bottom:0;width:min(74vw,280px);background:#fff;z-index:9999;transform:translateX(-100%);transition:transform .2s;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+#hbDr.on{transform:none}
+#hbDr .hh{padding:0 18px 12px;border-bottom:1px solid #f4c9d9;font-size:14px;font-weight:800;color:#e0558f;letter-spacing:.12em}
+#hbDr button.it{display:flex;justify-content:space-between;width:100%;padding:16px 18px;background:none;border:none;border-bottom:1px solid #f4c9d9;font-size:16px;font-weight:700;color:#c2185b;cursor:pointer;font-family:inherit;text-align:left}
+</style>
 </head>
 <body>
 
@@ -436,6 +446,7 @@ body.kana-on #cardList{padding-right:28px}
 <button class="search-btn" id="searchBtn">検索<span class="fb" id="filterBadge">0</span></button>
 </div>
 </header>
+<div id="hbOv"></div><nav id="hbDr"><div class="hh">メニュー</div><button type="button" class="it" id="hbSearch"><span>検索</span><span>›</span></button></nav>
 
 <div class="side-seg" id="sideSeg"><button type="button" data-side="st">SixTONES</button><button type="button" data-side="og">SixTONES以外</button></div>
 <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
@@ -4220,6 +4231,16 @@ var mb=document.getElementById('cmBtn');
 function addItem(){var l=document.getElementById('cmList');if(!l||document.getElementById('cmEx'))return;if(typeof isAdmin==='undefined'||!isAdmin)return;var d=document.createElement('div');d.className='cm-link cm-act';d.id='cmEx';d.innerHTML='<span>一覧をテキストで書き出す</span><span>›</span>';d.addEventListener('click',function(){document.getElementById('cmBg').classList.remove('on');openEx();});l.insertBefore(d,l.querySelector('.cm-sec')||null);}
 if(mb)mb.addEventListener('click',function(){setTimeout(addItem,10);});
 window._openEx=openEx;
+})();
+</script>
+<script>
+(function(){var h=document.querySelector('header .header-left');if(!h)return;
+var b=document.createElement('button');b.id='hbBtn';b.type='button';b.setAttribute('aria-label','メニュー');b.innerHTML='<span></span><span></span><span></span>';h.insertBefore(b,h.firstChild);h.style.display='flex';h.style.alignItems='center';
+var ov=document.getElementById('hbOv'),dr=document.getElementById('hbDr');
+function c(){ov.classList.remove('on');dr.classList.remove('on');}
+b.onclick=function(){ov.classList.add('on');dr.classList.add('on');};
+ov.onclick=c;
+document.getElementById('hbSearch').onclick=function(){c();document.getElementById('searchBtn').click();};
 })();
 </script>
 </body>
