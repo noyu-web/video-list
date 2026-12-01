@@ -90,7 +90,7 @@ body.admin .add-btn{display:inline-block;}
 .guide-toggle.open .chev{transform:rotate(90deg);}
 .vg-wrap{--pink:#e8749a;--pink-light:#f5c6d8;--pink-pale:#fdf0f5;--pink-dark:#c45580;--gray:#6b7280;--border:#e5e7eb;--text:#1f2937;background:#fdf0f5;border-radius:14px;padding:12px 0 10px;color:#1f2937;}
 .vg-hint{font-size:11px;color:var(--gray);text-align:center;margin:4px 0 10px;}
-.vg-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.vg-track{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
 .vg-track::-webkit-scrollbar{display:none;}
 .vg-slide{flex:0 0 84%;scroll-snap-align:center;background:#fff;border:1.5px solid var(--pink-light);border-radius:14px;padding:14px 14px 16px;}
 .vg-slide:last-child{margin-right:8px;}
@@ -330,6 +330,7 @@ body.admin .prof-edit{display:block}
 
 <style>html,body,button,input,select,textarea{font-family:'Kaisei Decol','Hiragino Maru Gothic ProN','Kosugi Maru','Hiragino Sans',sans-serif!important}</style>
 
+<style id="wbCss">main,.modal,.sheet{word-break:keep-all;overflow-wrap:break-word;line-break:strict}.vg-m-tab,.vg-m-chip,.vg-m-btn,.vg-m-tag,.vg-m-ex,.vg-m-row b,.vg-m-row span,.vg-m-dt,.vg-m-sec span{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}.vg-m-tabs{flex-wrap:wrap}main textarea,main input,.modal textarea,.modal input{word-break:normal}</style>
 </head>
 <body>
 
@@ -391,30 +392,31 @@ body.admin .prof-edit{display:block}
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>SixTONESとそれ以外を切り替え</h2>
-  <p>画面上部で「SixTONES」と「SixTONES以外」を切り替えます。その下のタブでジャンルを選ぶと、ジャンルによっては小ジャンルも出ます。SixTONES以外では、グループ名の一覧と、種別のプルダウンで絞り込めます。</p>
+  <p>画面上部で「SixTONES」と「SixTONES以外」を切り替えます。その下のタブでジャンルを選ぶと、ジャンルによっては小ジャンルも出ます。さらに下の年のタブで、年ごとに絞れます。SixTONES以外では、グループ名の一覧と、種別のプルダウンでも絞り込めます。</p>
   <div class="vg-mock">
     <div class="vg-m-row" style="justify-content:space-around;border-bottom:1px solid #f3dbe5;padding-bottom:6px;margin-bottom:6px"><b style="color:#e8749a">SixTONES</b><span style="border-left:1px solid #f3dbe5;height:16px"></span><span style="color:#9aa0aa;font-weight:700">SixTONES以外</span></div>
-    <div class="vg-m-tabs"><span class="vg-m-tab vg-on">配信関連</span><span class="vg-m-tab">円盤</span><span class="vg-m-tab">テレビ番組</span><span class="vg-m-tab">ドラマ・映画</span><span class="vg-m-tab">Radio</span></div>
-    <div class="vg-m-tabs" style="margin-top:6px"><span class="vg-m-tab vg-on">すべて</span><span class="vg-m-tab">ISLAND TV</span><span class="vg-m-tab">ガムシャラ</span></div>
+    <div class="vg-m-tabs"><span class="vg-m-tab vg-on">配信関連</span><span class="vg-m-tab">円盤</span><span class="vg-m-tab">テレビ番組</span><span class="vg-m-tab">ドラマ・映画・舞台関連</span><span class="vg-m-tab">Radio</span></div>
+    <div class="vg-m-tabs" style="margin-top:6px"><span class="vg-m-tab vg-on">すべて</span><span class="vg-m-tab">ISLAND TV</span><span class="vg-m-tab">Johnnys online・FAMILY CLUB online</span></div>
+    <div class="vg-m-tabs" style="margin-top:6px"><span class="vg-m-tab vg-on">すべて</span><span class="vg-m-tab">2010年</span><span class="vg-m-tab">2015年</span><span class="vg-m-tab">2019年</span></div>
   </div>
 </section>
 
 <section class="vg-slide">
   <div class="vg-ico"></div>
-  <h2>カードと詳細の見方</h2>
-  <p>1件ずつのカードには、タイトル・SixTONESの出演者タグ・交換の可否が表示されます。カードをタップすると詳細ページが開き、「戻る」で一覧に戻れます。右のハートはお気に入りです。</p>
+  <h2>一覧と詳細の見方</h2>
+  <p>一覧では、1件ずつ、タイトル・出演者のタグ・交換の可否が表示されます。作品をタップすると詳細ページが開き、「戻る」で一覧に戻れます。ハートはお気に入りです。詳細ページでは、上から交換の可否、収録内容、メモの順に並び、一番下に出演者のタグが付きます。</p>
   <div class="vg-mock">
-      <div class="vg-m-card" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div>こっから<br><span class="vg-m-tag">SixTONES</span></div><span class="vg-m-ex">交換可</span></div>
+      <div class="vg-m-card" style="border:none;border-bottom:1px solid #f3dbe5;border-radius:0;background:none;padding-left:0;padding-right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div>こっから<br><span class="vg-m-tag">SixTONES</span></div><span class="vg-m-ex">交換可</span></div>
       <div class="vg-m-arrow">▼ タップすると、詳細ページが開きます</div>
       <div class="vg-m-detail">
         <div class="vg-m-dt">‹ 戻る　こっから</div>
-        <div><span class="vg-m-tag">SixTONES</span></div>
         <div style="margin-top:5px"><span class="vg-m-ex">交換可</span></div>
         <div class="vg-m-dl">収録内容,詳細</div>
         <div class="vg-m-sec" style="border-bottom:1px solid #f3dbe5;background:none;padding-left:0">音源</div>
         <div class="vg-m-trk">こっから</div>
         <div class="vg-m-trk">雨</div>
         <div class="vg-m-trk" style="border-bottom:none">FIREWORKS</div>
+        <div style="margin-top:8px"><span class="vg-m-tag">SixTONES</span></div>
       </div>
     </div>
 </section>
@@ -422,18 +424,17 @@ body.admin .prof-edit{display:block}
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>収録内容の見方</h2>
-  <p>収録内容は1行ずつ、日付が上、タイトルが下に並び、出演者がいればタグが付きます。「音源」「映像」などの区分ごとに見出しで分かれます。件数の多い作品は、年ごとにたたまれていて、年をタップすると開きます。</p>
+  <p>収録内容は1行ずつ、日付が上、タイトルが下に並び、出演者がいればタグが付きます。「音源」「映像」などの区分ごとに見出しで分かれます。件数の多い作品は、年ごとにたたまれていて、年をタップすると開きます。そのときは「出演者」のプルダウンで、その人が出ている行だけに絞れます。</p>
   <div class="vg-mock">
-    <div class="vg-m-sec" style="border-bottom:1px solid #f3dbe5;background:none;padding-left:0">映像</div>
-    <div class="vg-m-trk"><span style="font-size:11px;font-weight:700;color:#c97a98">2020年4月11日(土)</span><br>第1回「究極のシャンプー」<span class="vg-m-tag" style="margin-left:6px">ジェシー</span></div>
-    <div class="vg-m-trk" style="border-bottom:none"><span style="font-size:11px;font-weight:700;color:#c97a98">2020年4月18日(土)</span><br>第2回「グルメリポート」</div>
+    <div class="vg-m-trk"><span style="font-size:11px;font-weight:700;color:#c97a98">2010年12月2日(木)</span><br>演技力を高めろ！<span class="vg-m-tag" style="margin-left:6px;background:#ffb3d9;color:#7b0044">京本大我</span><span class="vg-m-tag" style="margin-left:6px;background:#b3f0c8;color:#1a5c35">森本慎太郎</span></div>
+    <div class="vg-m-trk" style="border-bottom:none"><span style="font-size:11px;font-weight:700;color:#c97a98">2013年5月3日(金)</span><br>滝沢演舞城お花見SP!!<span class="vg-m-tag" style="margin-left:6px;background:#ffb3d9;color:#7b0044">京本大我</span></div>
   </div>
 </section>
 
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>交換の表示</h2>
-  <p>カードの右上の表示は、交換できるかどうかを表します。</p>
+  <p>一覧の右側の表示は、交換できるかどうかを表します。</p>
   <div class="vg-mock">
     <div class="vg-m-row" style="margin-bottom:6px"><span class="vg-m-ex">交換可</span><span class="vg-m-note" style="margin:0">交換できます</span></div>
     <div class="vg-m-row" style="margin-bottom:6px"><span class="vg-m-ex vg-ex2">一部交換可</span><span class="vg-m-note" style="margin:0">一部のみ交換できます</span></div>
@@ -445,20 +446,18 @@ body.admin .prof-edit{display:block}
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>出演者タグで検索</h2>
-  <p>出演者やグループのタグをタップすると、その人の出演作品だけに絞り込まれます。詳細ページのタグ（SixTONES以外の人やグループも）からも使えます。もう一方の所持リストにも作品があるときは、一覧の下に「所持リスト②にもあります」と表示されます。</p>
+  <p>出演者やグループのタグをタップすると、その人の出演作品だけに絞り込まれます。詳細ページのタグ（SixTONES以外の人やグループも）からも使えます。タグから開いた検索は、画面左下の「元の画面に戻る」で、元の画面に戻れます。</p>
   <div class="vg-mock">
     <span class="vg-m-chip vg-on">京本大我 ✕</span>
     <div class="vg-m-line" style="margin-top:6px">お迎え渋谷くん</div>
     <div class="vg-m-line">14/06/06 徹子の部屋</div>
-    <div class="vg-m-sec" style="margin-top:8px">所持リスト②にもあります（2件）</div>
-    <div class="vg-m-line" style="border-bottom:none">きょもじゅりインライ</div>
-  </div>
+      </div>
 </section>
 
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>詳細を左右にスワイプ</h2>
-  <p>詳細ページを開いたまま、画面を左右にスワイプすると、一覧で隣にある作品の詳細に移れます。画面の一番下の左右のボタンを押しても同じように移れます。</p>
+  <p>詳細ページを開いたまま、画面を左右にスワイプすると、一覧で隣にある作品の詳細に移れます。画面の一番下の左右のボタン（隣の作品名が書かれています）を押しても同じように移れます。</p>
   <div class="vg-mock">
     <div class="vg-m-line">お迎え渋谷くん</div>
     <div class="vg-m-line" style="border-bottom:none">← スワイプ →　隣の作品へ</div>
@@ -477,21 +476,23 @@ body.admin .prof-edit{display:block}
 
 <section class="vg-slide">
   <div class="vg-ico"></div>
-  <h2>5つの条件を選べます</h2>
-  <p>それぞれ複数選べて、選ばない項目は絞り込みません。</p>
+  <h2>選べる項目</h2>
+  <p>ジャンル名・出演者・年代は、▶ を押すと開きます。それぞれ複数選べて、選ばない項目は絞り込みません。</p>
   <div class="vg-mock">
+    <div class="vg-m-lbl">複数選択</div><span class="vg-m-chip vg-on">いずれか(OR)</span><span class="vg-m-chip">すべて(AND)</span>
     <div class="vg-m-lbl">文字検索</div><span class="vg-m-chip">タイトル・出演者・メモ・収録内容</span>
     <div class="vg-m-lbl">ジャンル名</div><span class="vg-m-chip vg-on">円盤</span><span class="vg-m-chip">配信関連</span>
     <div class="vg-m-lbl">出演者</div><span class="vg-m-chip vg-on">田中樹</span><span class="vg-m-chip">ジェシー</span>
     <div class="vg-m-lbl">年代</div><span class="vg-m-chip vg-on">2020年</span><span class="vg-m-chip">2021年</span>
     <div class="vg-m-lbl">交換の可否</div><span class="vg-m-chip vg-on">交換可</span><span class="vg-m-chip">交換不可</span>
+    <div class="vg-m-lbl">絞り込み</div><span class="vg-m-chip">新着のみ</span><span class="vg-m-chip">お気に入りのみ</span>
   </div>
 </section>
 
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>組み合わせのルール</h2>
-  <p>同じ項目の中は「どれか1つでも当てはまる」、別の項目どうしは「すべて当てはまる」作品が出ます。</p>
+  <p>「複数選択」が「いずれか(OR)」のときは、同じ項目の中は「どれか1つでも当てはまる」、別の項目どうしは「すべて当てはまる」作品が出ます。「すべて(AND)」にすると、ジャンル名・出演者・年代も、選んだものがすべて当てはまる作品だけが出ます。</p>
   <div class="vg-mock vg-m-eq">
     出演者 <b>田中樹・ジェシー</b><br>
     ＋ 年代 <b>2020年</b><br>
@@ -503,7 +504,7 @@ body.admin .prof-edit{display:block}
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>条件を解除する</h2>
-  <p>選んだ条件は一覧の上に表示されます。タップで1つずつ外せます。絞り込み画面の「リセット」で、まとめて解除できます。</p>
+  <p>選んだ条件は一覧の上に表示されます。タップで1つずつ外せます。絞り込み画面の「リセット」で、まとめて解除できます。「リンク」を押すと、いまの条件のリンクをコピーできます。「◯件を表示」で画面を閉じます。</p>
   <div class="vg-mock">
     <span class="vg-m-chip vg-on">田中樹 ✕</span><span class="vg-m-chip vg-on">2020年 ✕</span><span class="vg-m-chip vg-on">交換可 ✕</span>
   </div>
@@ -512,7 +513,7 @@ body.admin .prof-edit{display:block}
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>並び替えとお気に入り</h2>
-  <p>「デフォルト」は並べ替え済みの順で、まだ並べていない作品は新しい順に先頭へ出ます。ほかに、50音順・登録順・公演日順・交換可優先・収録日タイムラインを選べます。収録日タイムラインは、収録内容の日付も含めて、年月ごとに区切って並びます。ハートを押した作品は「お気に入り」でまとめて見られます。</p>
+  <p>「デフォルト」は並べ替え済みの順で、まだ並べていない作品は新しい順に先頭へ出ます。ほかに、50音順・登録（新しい順／古い順）・公演日（新しい順／古い順）・交換可優先・収録日タイムライン・シリーズでまとめる・収録内容の多い順を選べます。収録日タイムラインは、収録内容の日付も含めて、年月ごとに区切って並びます。「未入力」のプルダウンでは、日付・出演者・収録内容・ファイル情報がない作品を探せます。ハートを押した作品は「お気に入り」でまとめて見られます。</p>
   <div class="vg-mock">
     <div class="vg-m-row"><span class="vg-m-chip vg-on" style="margin:0">デフォルト</span><span class="vg-m-chip" style="margin:0">お気に入り</span></div>
   </div>
@@ -1281,5 +1282,31 @@ else if(e.target.closest('#mrNo')){ov().classList.remove('on');pend=null;const t
 })();
 </script>
 <div id="mrOv"><div id="mrBox"><div class="mt">必読は読みましたか？</div><div class="md">所持リストを開く前に、必読の内容をご確認ください。<br>「はい」を押すと、必読の内容を確認したものとみなします。</div><div class="mb"><button type="button" class="no" id="mrNo">いいえ</button><button type="button" id="mrYes">はい</button></div></div></div>
+<script>
+(function(){
+var RE=/([\u3041-\u3093])(?=[\u4E00-\u9FFF\u30A1-\u30FA「『（(A-Za-z0-9])|([、。」』）)！？!?])(?=[^、。」』）)！？!?\s])/g;
+var seen=new WeakSet();
+function fix(root){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(seen.has(n))return NodeFilter.FILTER_REJECT;
+    var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|SELECT|NOSCRIPT)$/.test(p.nodeName))return NodeFilter.FILTER_REJECT;
+    return n.nodeValue&&n.nodeValue.length>8?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  var list=[],n;while(n=w.nextNode())list.push(n);
+  list.forEach(function(t){
+    var v=t.nodeValue;if(!RE.test(v)){RE.lastIndex=0;seen.add(t);return;}RE.lastIndex=0;
+    var f=document.createDocumentFragment(),last=0,m;
+    while((m=RE.exec(v))){var cut=m.index+m[0].length;f.appendChild(document.createTextNode(v.slice(last,cut)));f.appendChild(document.createElement('wbr'));last=cut;}
+    f.appendChild(document.createTextNode(v.slice(last)));
+    f.childNodes.forEach(function(c){if(c.nodeType===3)seen.add(c);});
+    t.parentNode.replaceChild(f,t);
+  });
+}
+var busy=0;
+function run(){if(busy)return;busy=1;requestAnimationFrame(function(){try{fix(document.body);}catch(e){}busy=0;});}
+document.addEventListener('DOMContentLoaded',run);
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
+run();
+})();
+</script>
 </body>
 </html>
