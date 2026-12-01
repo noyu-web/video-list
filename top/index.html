@@ -379,7 +379,7 @@ body.admin .prof-edit{display:block}
   <div class="prof-edit" id="profEdit">
     <div class="lbl">フリースペースの編集（空にして保存すると非表示）</div>
     <textarea id="pfText" rows="6" placeholder="自由に書けます"></textarea>
-    <div class="row"><button class="btn-save" data-act="save-profile">保存</button></div>
+    <div class="row"><button class="btn-save" data-act="save-profile">保存</button><button class="btn-del" data-act="clear-profile">削除</button></div>
   </div>
 
   <div class="guide-toggle" id="guideToggle">
@@ -1175,6 +1175,11 @@ document.addEventListener('click',async e=>{
   }
   if(act==='save-profile'){
     contents.profile={text:$('#pfText').value.trim()};
+    renderProfile();await saveContents();return;
+  }
+  if(act==='clear-profile'){
+    if(!confirm('フリースペースを削除しますか？'))return;
+    contents.profile={text:''};
     renderProfile();await saveContents();return;
   }
   if(act==='save-notice'){
