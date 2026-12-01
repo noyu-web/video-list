@@ -363,7 +363,6 @@ body.admin .prof-edit{display:block}
     <div class="notice-head"><span class="notice-label">お知らせ</span><span class="notice-new hidden" id="noticeNew">NEW</span><span class="notice-date" id="noticeDate"></span></div>
     <div class="notice-text" id="noticeText"></div>
   </div>
-  <button class="notice-log-btn hidden" id="noticeLogBtn" data-act="open-nlog">過去のお知らせ ›</button>
   <div class="notice-edit" id="noticeEdit">
     <div class="lbl">お知らせの編集（空にして保存すると非表示）</div>
     <textarea class="edit-input" id="noticeInput" rows="3" placeholder="例: 新しい動画を追加しました"></textarea>
@@ -795,7 +794,6 @@ function renderNotice(){
   $('#noticeNew').classList.toggle('hidden',!(has&&isNewN));
   if(document.activeElement!==$('#noticeInput'))$('#noticeInput').value=n.text||'';
   const lg=contents.noticeLog||[];
-  $('#noticeLogBtn').classList.toggle('hidden',!lg.length);
   $('#nlogList').innerHTML=lg.length?lg.map((x,i)=>'<div class="nlog-item"><div class="nlog-date"><span>'+esc(x.date||'')+'</span><button data-act="del-nlog" data-i="'+i+'">削除</button></div><div class="nlog-text">'+fmt(x.text)+'</div></div>').join(''):'<div class="ng-empty">過去のお知らせはありません</div>';
 }
 function pushNoticeLog(){
