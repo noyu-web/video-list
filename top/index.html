@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;500;700&display=block" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style id="frCss">html:not(.fr) body{background:var(--bg)!important}html:not(.fr) body>*{visibility:hidden}</style>
+<script>(function(){var d=document.documentElement,done=0;function show(){if(done)return;done=1;d.classList.add("fr");}
+window.__fl=function(){try{Promise.all(["400","500","700"].map(function(w){return document.fonts.load(w+" 16px \"Kaisei Decol\"");})).then(show,show);}catch(e){show();}};
+setTimeout(show,1500);})();</script>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;500;700&display=block" rel="stylesheet" media="print" onload="this.media='all';window.__fl&&__fl()"><noscript><link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;500;700&display=block" rel="stylesheet"><style>html:not(.fr) body>*{visibility:visible}</style></noscript>
 
 
 <meta charset="UTF-8">
@@ -1250,7 +1255,6 @@ loadToken();
 {let hit=false;try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(c&&typeof c==='object'){if(Array.isArray(c.links)&&c.links.length)contents.links=c.links;if(c.profile&&typeof c.profile==='object')contents.profile=c.profile;if(c.mv===MUST_VER&&Array.isArray(c.mustread)&&c.mustread.length)contents.mustread=c.mustread;if(Array.isArray(c.rules)&&c.rules.length)contents.rules=c.rules;if(c.notice&&typeof c.notice==='object')contents.notice=c.notice;if(Array.isArray(c.noticeLog))contents.noticeLog=c.noticeLog;hit=true;}}catch{}
 if(hit)showLists();}
 render();
-setTimeout(showLists,1200);
 loadContents();
 if(isAdmin){
   jsonp({action:'checkToken',token}).then(d=>{if(!d||!d.ok){clearToken();render();}else fbLoad();}).catch(()=>{});
