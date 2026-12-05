@@ -479,7 +479,6 @@ body.kana-on #cardList{padding-right:28px}
 <div class="list-count" id="listCount"></div>
 <div class="check-progress hidden" id="checkProgress"></div>
 <div id="cardList"></div>
-<div id="otherHit"></div>
 </div>
 
 <!-- Filter Modal -->
@@ -1550,29 +1549,6 @@ F.q='';F.genres.clear();F.members.clear();F.years.clear();F.ex.clear();F.fresh.c
 renderFilterSheet();renderList();
 });
 
-let _otherP=null,_otherSeq=0;
-function otherHits(){
-const box=document.getElementById('otherHit');if(!box)return;
-const q=(F.q||'').trim(),mem=[...F.members];
-if(!q&&!mem.length){box.innerHTML='';return;}
-const seq=++_otherSeq;
-if(!_otherP)_otherP=jsonp({action:OTHER_ACTION},45000).catch(()=>{_otherP=null;return null;});
-box.innerHTML='<div style="font-size:12px;color:var(--gray);padding:10px 4px">'+esc(OTHER_LABEL)+'を検索中…</div>';
-_otherP.then(other=>{
-if(seq!==_otherSeq)return;
-if(!Array.isArray(other)){box.innerHTML='';return;}
-const segs=q?fold(q).split(/[|｜]/).map(x=>x.split(/\s+/).filter(Boolean)).filter(a=>a.length):[];
-const hit=other.filter(it=>{
-let ms=[];try{ms=[].concat(typeof it.members==='string'?JSON.parse(it.members||'[]'):(it.members||[]));}catch{}
-if(mem.length&&!mem.every(m=>ms.includes(m)))return false;
-if(segs.length){let tt='',mt='';try{tt=trackTitles(it);}catch{}try{mt=metaText(it);}catch{}
-const hayF=fold([it.title,ms.join(' '),it.note||'',tt,mt].join(' '));
-if(!segs.some(terms=>terms.every(t=>hayF.includes(t))))return false;}
-return true;});
-if(!hit.length){box.innerHTML='';return;}
-box.innerHTML='<div style="margin:14px 0 6px;padding:10px 12px;background:#fff0f5;border:1px solid var(--pink-light);border-radius:10px"><div style="font-size:12px;font-weight:700;color:var(--pink-dark);margin-bottom:6px">'+esc(OTHER_LABEL)+'にもあります（'+hit.length+'件）</div><div style="font-size:12px;line-height:1.9;max-height:260px;overflow-y:auto">'+hit.map(it=>esc(it.title)+' <span style="color:var(--gray)">'+esc(exchangeLabel(it.exchange))+'</span>').join('<br>')+'</div></div>';
-});
-}
 
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-xs]');if(t){e.stopPropagation();crossSearch(t.dataset.xs);}});
 let _curDet=null;const _xsStack=[];
@@ -1620,7 +1596,7 @@ const list=document.getElementById('cardList');
 if(!cachedVideos){list.innerHTML=loadingHTML('読み込み中');}
 let data=cachedVideos||await loadVideos();
 if(isAdmin&&cachedVideos&&!manualOrder()){if(!cfg.subgenres)cfg.subgenres={};cfg.subgenres[MANK]=cachedVideos.map(v=>String(v.id));try{saveConfig(cfg);}catch{}}
-renderActiveBar();otherHits();
+renderActiveBar();
 syncHash();
 data=data.filter(matchItem);
 {const gp=document.getElementById('gapSel').value;if(gp)data=data.filter(it=>{if(gp==='date')return !allDatesOf(it).length;if(gp==='mem')return !(it.members||[]).length;if(gp==='track')return !parseTracks(it).length;if(gp==='file')return !((parseMeta(it).tr||[]).some(x=>x&&(x.res||x.size||x.dur||x.loc)));return true;});}
@@ -3793,7 +3769,7 @@ gasGet({action:'checkToken',token}).then(d=>{if(!d||!d.ok){clearToken();updateAd
 <script>
 (function(){
 var B='https://noyu-web.github.io/video-list/';
-var L=[['HP',B+'top/','/video-list/top/'],['所持リスト①',B,'/video-list/'],['所持リスト②',B+'videolist2/','/video-list/videolist2/'],['求めリスト',B+'wishlist-app/','/video-list/wishlist-app/']];
+var L=[['HP',B+'top/','/video-list/top/'],['所持リスト①',B,'/video-list/'],['求めリスト',B+'wishlist-app/','/video-list/wishlist-app/']];
 function adm(){try{var t=JSON.parse(localStorage.getItem('top_admin_token')||'null');return !!(t&&t.token&&(!t.expires||t.expires>Date.now()));}catch(e){return false;}}
 function here(){var p=location.pathname.replace(/index\.html$/,'');if(p.slice(-1)!=='/')p+='/';return p;}
 var bg=document.getElementById('cmBg');
