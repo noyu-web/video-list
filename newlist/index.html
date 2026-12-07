@@ -3789,7 +3789,7 @@ bg.classList.add('on');
 }
 document.getElementById('cmList').addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t)return;var b=window._cmActs[+t.dataset.act];close();setTimeout(function(){b&&b.click();},60);});
 function close(){bg.classList.remove('on');}
-var btn=document.createElement('button');btn.type='button';btn.className='cm-btn';btn.id='cmBtn';btn.setAttribute('aria-label','メニュー');btn.innerHTML='<span style="display:inline-flex;flex-direction:column;gap:4px"><i></i><i></i><i></i></span><span style="font-size:11px;font-weight:700;color:#bd5590;margin-left:6px">メニュー</span>';
+var btn=document.createElement('button');btn.type='button';btn.className='cm-btn';btn.id='cmBtn';btn.setAttribute('aria-label','メニュー');btn.innerHTML='<span style="font-size:12px;font-weight:700;color:#bd5590">メニュー</span>';
 var hd=document.querySelector('header');
 if(hd){var hl=hd.querySelector('.header-left');if(hl)hl.insertBefore(btn,hl.firstChild);else hd.insertBefore(btn,hd.firstChild);}
 btn.addEventListener('click',open);
@@ -4286,7 +4286,7 @@ header{box-shadow:none!important;border-bottom:1px solid #efc7e2!important}
   var hb=document.querySelector('header .header-left');
   if(hb){
     var btn=document.createElement('button');
-    btn.type='button';btn.id='sbToggle';btn.className='btn-icon';btn.textContent='☰';btn.style.fontSize='18px';
+    btn.type='button';btn.id='sbToggle';btn.className='login-btn';btn.textContent='ジャンル';
     btn.addEventListener('click',function(){
       if(window.matchMedia('(max-width:820px)').matches)document.body.classList.toggle('sb-open');
       else document.body.classList.toggle('sb-closed');
