@@ -296,14 +296,15 @@ body.selecting .list-wrap{padding-bottom:90px}
 
 /* お気に入り・進捗・診断・重複・貼り付け */
 .card-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
-.fav-btn svg{width:26px;height:26px;fill:#e58bb8;stroke:#e58bb8;stroke-width:1.5;stroke-linejoin:round;display:block}
+.fav-btn svg{width:26px;height:26px;fill:#f6d9ec;stroke:#e58bb8;stroke-width:1.5;stroke-linejoin:round;display:block}
+.fav-btn.on svg{fill:#bd5590;stroke:#bd5590}
 .fav-btn.on svg{fill:#e58bb8;stroke:#e58bb8}
 .fav-only svg.hs{width:15px;height:15px;vertical-align:-2px;margin-right:4px;fill:#e58bb8;stroke:#e58bb8;stroke-width:1.8;stroke-linejoin:round}
 .fav-only.on svg.hs{fill:#e58bb8;stroke:#e58bb8}
 .fav-btn{border:none;background:none;font-size:24px;line-height:1;color:#bd5590;-webkit-text-stroke:1.3px #e58bb8;cursor:pointer;padding:2px 4px;font-family:inherit}
 .fav-btn.on{color:#bd5590;-webkit-text-stroke:1.3px #e58bb8;text-shadow:0 0 2px #e58bb8}
 .fav-only{margin-left:auto;font-size:12px;font-weight:700;padding:5px 12px;border-radius:16px;border:1.5px solid #efc7e2;background:#ffffff;color:#bd5590;cursor:pointer;font-family:inherit}
-.fav-only.on{background:#ffffff;border-color:#e58bb8;color:#b8486f}
+.fav-only.on{background:#f6d9ec;border-color:#e58bb8;color:#bd5590}
 .tab-prog{display:block;font-size:9px;font-weight:700;color:#bd5590;margin-top:1px;text-align:center}
 .tab-prog.full{color:#b8486f}
 .check-progress{margin:0 0 10px;font-size:12px;font-weight:700;color:#b8486f}
@@ -742,8 +743,7 @@ body.kana-on #cardList{padding-right:28px}
 <button class="btn-icon" id="authCloseBtn" style="font-size:20px">✕</button>
 </div>
 <div class="steps hidden" id="authSteps"><div class="step on" id="stepDot1"><b>1</b>コードを送る</div><div class="step-line"></div><div class="step" id="stepDot2"><b>2</b>コードを入力</div></div>
-<div id="authStepUser"><div class="step-desc">ユーザーネームとパスワードを入力してください。</div><input class="form-input" id="userNameInput" placeholder="ユーザーネーム" autocomplete="username" style="margin-bottom:8px"><input class="form-input" id="userPassInput" type="password" placeholder="パスワード" autocomplete="current-password" style="margin-bottom:8px"><button class="big-btn" id="userLoginBtn">ログイン</button><button class="link-btn" id="toAdminBtn">管理者はこちら</button></div>
-<div id="authStep1" class="hidden"><div class="step-desc">下のボタンを押すと、管理者のメールにログインコード（6桁）が届きます。</div><button class="big-btn" id="sendCodeBtn">ログインコードを送る</button><button class="link-btn" id="haveCodeBtn">届いているコードを入力する</button><button class="link-btn" id="toUserBtn">ユーザーログインに戻る</button></div>
+<div id="authStep1" class="hidden"><div class="step-desc">下のボタンを押すと、管理者のメールにログインコード（6桁）が届きます。</div><button class="big-btn" id="sendCodeBtn">ログインコードを送る</button><button class="link-btn" id="haveCodeBtn">届いているコードを入力する</button></div>
 <div id="authStep2" class="hidden">
 <div class="step-desc">メールに届いた6桁のコードを入力してください。</div>
 <input class="code-input" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
@@ -1737,7 +1737,7 @@ document.getElementById('stepDot1').classList.toggle('on',n===1);
 document.getElementById('stepDot2').classList.toggle('on',n===2);
 }
 function openAuth(){
-showUserStep();
+showAdminStep();
 document.getElementById('sendCodeBtn').disabled=false;
 document.getElementById('sendCodeBtn').disabled=false;
 document.getElementById('codeInput').value='';
@@ -1745,62 +1745,12 @@ setAuthMsg('');
 document.getElementById('authModal').classList.remove('hidden');
 }
 function closeAuth(){document.getElementById('authModal').classList.add('hidden');}
-function showUserStep(){
-document.getElementById('authStepUser').classList.remove('hidden');
-document.getElementById('authStep1').classList.add('hidden');
-document.getElementById('authStep2').classList.add('hidden');
-document.getElementById('authSteps').classList.add('hidden');
-setAuthMsg('');
-}
 function showAdminStep(){
-document.getElementById('authStepUser').classList.add('hidden');
 document.getElementById('authSteps').classList.remove('hidden');
 setStep(1);
 document.getElementById('authStep1').classList.remove('hidden');
 document.getElementById('authStep2').classList.add('hidden');
 setAuthMsg('');
-}
-/* ===== 一般ユーザーログイン（ユーザーネーム＋パスワード） ===== */
-const USER_TOKEN_KEY='top_user_token';
-let userToken='',userName='';
-function loadUserToken(){
-try{
-const o=JSON.parse(localStorage.getItem(USER_TOKEN_KEY)||'null');
-if(o&&o.token&&o.expires>Date.now()){userToken=o.token;userName=o.name||'';}
-else localStorage.removeItem(USER_TOKEN_KEY);
-}catch{}
-updateUserUI();
-if(userToken){
-gasGet({action:'checkUserToken',utoken:userToken},10000).then(d=>{
-if(!d||!d.ok){userToken='';userName='';try{localStorage.removeItem(USER_TOKEN_KEY);}catch{}updateUserUI();}
-}).catch(()=>{});
-}
-}
-function updateUserUI(){
-const b=document.getElementById('loginBtn');
-if(!b)return;
-if(!isAdmin)b.textContent=userToken?('👤 '+userName):'ログイン';
-}
-async function userLogin(){
-const name=document.getElementById('userNameInput').value.trim();
-const pass=document.getElementById('userPassInput').value;
-if(!name||!pass){setAuthMsg('ユーザーネームとパスワードを入力してください。');return;}
-const b=document.getElementById('userLoginBtn');b.disabled=true;setAuthMsg('確認中…');
-try{
-const d=await gasGet({action:'loginUser',uname:name,upass:pass},15000);
-if(d&&d.ok){
-userToken=d.token;userName=d.name||name;
-try{localStorage.setItem(USER_TOKEN_KEY,JSON.stringify({token:userToken,name:userName,expires:d.expires}));}catch{}
-closeAuth();updateUserUI();
-}else setAuthMsg('ユーザーネームかパスワードが違います。');
-}catch{setAuthMsg('通信に失敗しました。もう一度お試しください。');}
-b.disabled=false;
-}
-async function userLogout(){
-const t=userToken;userToken='';userName='';
-try{localStorage.removeItem(USER_TOKEN_KEY);}catch{}
-updateUserUI();
-try{await gasGet({action:'logoutUser',utoken:t},8000);}catch{}
 }
 async function sendCode(){
 const b1=document.getElementById('sendCodeBtn');b1.disabled=true;
@@ -1861,14 +1811,7 @@ document.getElementById('modeBadge').addEventListener('click',()=>{
 if(isAdmin&&confirm('ログアウトしますか？'))logout();
 });
 // 左上のログインボタン（1タップ）
-document.getElementById('loginBtn').addEventListener('click',()=>{
-if(userToken&&!isAdmin){if(confirm(userName+' としてログイン中です。ログアウトしますか？'))userLogout();}
-else openAuth();
-});
-document.getElementById('toAdminBtn').addEventListener('click',showAdminStep);
-document.getElementById('toUserBtn').addEventListener('click',showUserStep);
-document.getElementById('userLoginBtn').addEventListener('click',userLogin);
-document.getElementById('userPassInput').addEventListener('keydown',e=>{if(e.key==='Enter')userLogin();});
+document.getElementById('loginBtn').addEventListener('click',()=>{openAuth();});
 
 // Detail Modal
 function trkEnhance(root){
@@ -3797,7 +3740,6 @@ document.getElementById('gapSel').addEventListener('change',()=>renderList());
 
 updateFavOnlyBtn();
 loadToken();
-loadUserToken();
 applyHash();
 document.getElementById('cardList').innerHTML=loadingHTML('読み込み中');
 updateAdminUI();
@@ -3816,8 +3758,8 @@ gasGet({action:'checkToken',token}).then(d=>{if(!d||!d.ok){clearToken();updateAd
 
 <!-- 共通メニュー -->
 <style>
-.cm-btn{flex-shrink:0;width:36px;height:36px;border-radius:50%;border:1.5px solid #efc7e2;background:#ffffff;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;margin-right:8px}
-.cm-btn i{display:block;width:15px;height:2px;border-radius:2px;background:#ffffff}
+.cm-btn{flex-shrink:0;width:auto;height:36px;border-radius:18px;border:1.5px solid #efc7e2;background:#ffffff;cursor:pointer;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;padding:0 12px;margin-right:8px}
+.cm-btn i{display:block;width:15px;height:2px;border-radius:2px;background:#bd5590}
 .cm-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:900;display:none;align-items:flex-end;justify-content:center}
 .cm-bg.on{display:flex}
 .cm-sheet{width:100%;max-width:480px;background:#ffffff;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
@@ -3847,7 +3789,7 @@ bg.classList.add('on');
 }
 document.getElementById('cmList').addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t)return;var b=window._cmActs[+t.dataset.act];close();setTimeout(function(){b&&b.click();},60);});
 function close(){bg.classList.remove('on');}
-var btn=document.createElement('button');btn.type='button';btn.className='cm-btn';btn.id='cmBtn';btn.setAttribute('aria-label','メニュー');btn.innerHTML='<i></i><i></i><i></i>';
+var btn=document.createElement('button');btn.type='button';btn.className='cm-btn';btn.id='cmBtn';btn.setAttribute('aria-label','メニュー');btn.innerHTML='<span style="display:inline-flex;flex-direction:column;gap:4px"><i></i><i></i><i></i></span><span style="font-size:11px;font-weight:700;color:#bd5590;margin-left:6px">メニュー</span>';
 var hd=document.querySelector('header');
 if(hd){var hl=hd.querySelector('.header-left');if(hl)hl.insertBefore(btn,hl.firstChild);else hd.insertBefore(btn,hd.firstChild);}
 btn.addEventListener('click',open);
