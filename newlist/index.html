@@ -4286,7 +4286,7 @@ header{box-shadow:none!important;border-bottom:1px solid #efc7e2!important}
   var hb=document.querySelector('header .header-left');
   if(hb){
     var btn=document.createElement('button');
-    btn.type='button';btn.id='sbToggle';btn.className='login-btn';btn.textContent='ジャンル';
+    btn.type='button';btn.id='sbToggle';btn.className='btn-icon';btn.textContent='☰';btn.style.fontSize='18px';
     btn.addEventListener('click',function(){
       if(window.matchMedia('(max-width:820px)').matches)document.body.classList.toggle('sb-open');
       else document.body.classList.toggle('sb-closed');
