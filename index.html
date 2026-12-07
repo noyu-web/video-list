@@ -3769,7 +3769,7 @@ gasGet({action:'checkToken',token}).then(d=>{if(!d||!d.ok){clearToken();updateAd
 <script>
 (function(){
 var B='https://noyu-web.github.io/video-list/';
-var L=[['HP',B+'top/','/video-list/top/'],['所持リスト①',B,'/video-list/'],['求めリスト',B+'wishlist-app/','/video-list/wishlist-app/']];
+var L=[['HP',B+'top/','/video-list/top/'],['所持リスト',B,'/video-list/'],['求めリスト',B+'wishlist-app/','/video-list/wishlist-app/']];
 function adm(){try{var t=JSON.parse(localStorage.getItem('top_admin_token')||'null');return !!(t&&t.token&&(!t.expires||t.expires>Date.now()));}catch(e){return false;}}
 function here(){var p=location.pathname.replace(/index\.html$/,'');if(p.slice(-1)!=='/')p+='/';return p;}
 var bg=document.getElementById('cmBg');
