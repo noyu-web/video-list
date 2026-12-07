@@ -4359,8 +4359,9 @@ header{box-shadow:none!important;border-bottom:1px solid #efc7e2!important}
 
 
 
+
 <style>
-/* ===== サイドバー：全ジャンルをトグルツリー化（サブジャンルは実データからも補完、TOBEは他界隈に統合） ===== */
+/* ===== サイドバー：全ジャンルをトグルツリー化（ジャンル行は開閉のみ、選択はサブジャンルから） ===== */
 #sideTree{display:block;padding:2px 0 6px}
 #sideTree .st-item{display:flex;align-items:center;gap:2px;flex:1;text-align:left;background:none;border:none;border-radius:6px;color:#bd5590;font-size:14px;padding:6px 8px;cursor:pointer}
 #sideTree .st-item:hover{background:#f6d9ec}
@@ -4457,18 +4458,26 @@ header{box-shadow:none!important;border-bottom:1px solid #efc7e2!important}
           var sp=document.createElement('span');sp.style.width='20px';sp.style.flex='0 0 auto';head.appendChild(sp);
         }
         var isActive=merged
-          ? (currentSubgenre==='すべて'&&(currentGenre===OG_TAIKAI||currentGenre===OG_TOBE))
-          : (currentGenre===g&&currentSubgenre==='すべて');
+          ? (currentGenre===OG_TAIKAI||currentGenre===OG_TOBE)
+          : (currentGenre===g);
         var lab=document.createElement('button');
-        lab.type='button';lab.className='st-item'+(isActive?' active':'');lab.textContent=gLabel(g);
+        lab.type='button';lab.className='st-item st-toggle'+(isActive?' active':'');lab.textContent=gLabel(g);
         lab.addEventListener('click',function(){
-          treeVirtual=merged?'taikai':null;
-          currentGenre=g;currentSubgenre='すべて';go();
+          openG[key]=!openG[key];build();
         });
         head.appendChild(lab);tree.appendChild(head);
         if(subs.length){
           var box=document.createElement('div');
           box.className='st-subs'+(openG[key]?' open':'');
+          var allSub=document.createElement('button');
+          allSub.type='button';
+          allSub.className='st-sub'+(isActive&&currentSubgenre==='すべて'?' active':'');
+          allSub.textContent='すべて';
+          allSub.addEventListener('click',function(){
+            treeVirtual=merged?'taikai':null;
+            currentGenre=g;currentSubgenre='すべて';go();
+          });
+          box.appendChild(allSub);
           subs.forEach(function(x){
             var b=document.createElement('button');
             b.type='button';b.className='st-sub'+(currentGenre===x.genre&&currentSubgenre===x.name?' active':'');b.textContent=x.name;
@@ -4500,11 +4509,13 @@ header{box-shadow:none!important;border-bottom:1px solid #efc7e2!important}
     return false;
   };
   tree.addEventListener('click',function(e){
+    if(e.target.closest('.st-arrow')||e.target.closest('.st-toggle'))return;
     if(e.target.closest('button'))document.body.classList.remove('sb-open');
   });
   build();
 })();
 </script>
+
 
 
 </body>
