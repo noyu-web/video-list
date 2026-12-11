@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ec8aaa">
 <style>
-:root{--pink:#ec8aaa;--pink-light:#f8dbe7;--pink-pale:#fff7fa;--pink-dark:#c95a88;--gray:#6b7280;--gray-light:#f3f4f6;--text:#4b5563;--border:#e5e7eb;--white:#fff;--shadow:0 2px 8px rgba(232,116,154,.12)}
+:root{--pink:#ec8aaa;--pink-light:#f8dbe7;--pink-pale:#fff7fa;--pink-dark:#c95a88;--gray:#6b7280;--gray-light:#f3f4f6;--text:#6b7280;--border:#e5e7eb;--white:#fff;--shadow:0 2px 8px rgba(232,116,154,.12)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:var(--pink-pale);color:var(--text);min-height:100vh}
 header{background:var(--white);border-bottom:2px solid var(--pink-light);padding:10px 16px;min-height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
@@ -245,7 +245,7 @@ header{background:var(--white);border-bottom:2px solid var(--pink-light);padding
 .btn-save{background:var(--pink);color:white;padding:9px 18px;border-radius:8px;border:none;font-size:14px;font-weight:600;cursor:pointer}
 .manage-list{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto}
 .manage-item{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--gray-light);border-radius:8px;font-size:13px}
-.section-title{font-size:12px;font-weight:700;color:var(--pink-dark);margin-bottom:6px}
+.section-title{font-size:14px;font-weight:800;color:var(--pink-dark);margin-bottom:6px}
 .empty{text-align:center;padding:48px 0;color:var(--gray)}
 .empty-icon{font-size:32px;margin-bottom:8px}
 .loading{text-align:center;padding:40px;color:var(--gray);font-size:14px}
@@ -359,8 +359,8 @@ body.selecting .list-wrap{padding-bottom:90px}
 .tl-h{padding:12px 16px 4px;font-size:13px;font-weight:700;color:var(--pink);position:sticky;top:0;background:var(--white);z-index:2}
 
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;500;700&display=swap" rel="stylesheet">
-<style>html,body,button,input,select,textarea{font-family:'Kaisei Decol','Hiragino Maru Gothic ProN','Kosugi Maru','Hiragino Sans',sans-serif!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>html,body,button,input,select,textarea{font-family:'Zen Kaku Gothic New','Hiragino Maru Gothic ProN','Kosugi Maru','Hiragino Sans',sans-serif!important}</style>
 <style>
 /* メニュー整理 */
 .cm-sheet{max-height:90vh;overflow-y:auto;padding-top:14px!important}
@@ -401,7 +401,7 @@ body.selecting .list-wrap{padding-bottom:90px}
 #trkMf .mf-btn{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between;border:1px solid #f4c9d9;border-left:none;border-radius:0;background:#fff;color:#c95a88;font:inherit;font-size:14px;font-weight:700;padding:8px 10px;text-align:left;cursor:pointer}
 #trkMf .mf-pn{position:absolute;left:0;right:0;top:100%;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid #f4c9d9;z-index:60}
 #trkMf .mf-pn[hidden]{display:none}
-#trkMf .mf-it{padding:12px 14px;font-size:14px;color:#444;border-bottom:1px solid #f6dde7;cursor:pointer}
+#trkMf .mf-it{padding:12px 14px;font-size:14px;color:#6b7280;border-bottom:1px solid #f6dde7;cursor:pointer}
 #trkMf .mf-gh{padding:8px 14px;font-size:12px;font-weight:700;color:#c95a88;background:#fdeef4;border-bottom:1px solid #f6dde7}</style>
 <style>
 .card{content-visibility:auto;contain-intrinsic-size:auto 76px;scroll-margin-top:70px}
@@ -415,14 +415,14 @@ body.kana-on #cardList{padding-right:28px}
 #cfBg.on{display:flex}
 #cfBox{background:#fff;width:100%;max-width:520px;border-top:2px solid #e0558f;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow-y:auto}
 #cfBox h3{margin:0 0 10px;color:#b0446f;font-size:16px}
-#cfBox .cf-r{border-top:1px solid #f4dde6;padding:9px 0;font-size:13px;color:#444;line-height:1.6}
+#cfBox .cf-r{border-top:1px solid #f4dde6;padding:9px 0;font-size:13px;color:#6b7280;line-height:1.6}
 #cfBox .cf-r b{display:block;color:#c95a88;font-size:12px}
 #cfBox .cf-b{display:flex;gap:8px;margin-top:14px}
 #cfBox .cf-b button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:11px;border-radius:0;cursor:pointer}
 #cfBox .cf-n{background:#fff;border:1px solid #f4c9d9;color:#c95a88}
 #cfBox .cf-y{background:#e0558f;border:1px solid #e0558f;color:#fff}
 </style>
-</head>
+<style>.trk-sec{font-size:14px!important;font-weight:800!important}</style><style>#detailModal #trkBox .trk-sec,#trkBox .trk-sec{border-bottom:2px solid var(--pink)!important;padding:0 0 6px!important;margin:20px 0 0!important}#detailModal .trk-row{border-bottom-color:#f8e9ef!important}</style></head>
 <body>
 
 <header>
@@ -4271,7 +4271,7 @@ btn.addEventListener('click',function(e){
 #exBox{background:#fff;width:100%;max-width:560px;border-top:2px solid #e0558f;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 #exBox h3{margin:0 0 4px;color:#b0446f;font-size:16px}
 #exBox p{margin:0 0 10px;font-size:12px;color:#888}
-#exBox textarea{width:100%;height:46vh;border:1px solid #f4c9d9;border-radius:0;font-size:12px;padding:8px;color:#444;resize:none;font-family:inherit}
+#exBox textarea{width:100%;height:46vh;border:1px solid #f4c9d9;border-radius:0;font-size:12px;padding:8px;color:#6b7280;resize:none;font-family:inherit}
 #exBox .ex-b{display:flex;gap:8px;margin-top:10px}
 #exBox .ex-b button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:11px;border-radius:0;cursor:pointer}
 #exBox .ex-n{background:#fff;border:1px solid #f4c9d9;color:#c95a88}
