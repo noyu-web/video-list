@@ -3453,11 +3453,10 @@ box.innerHTML=hit.length?`<div style="font-size:12px;font-weight:700;color:#bd55
 
 /* ===== 収録内容をまとめて貼り付け（管理者） ===== */
 const PASTE_SECS=['音源','映像','特典映像'];
-function secList(){let c=[];try{const x=loadConfig().subgenres.__secs;if(Array.isArray(x))c=x;}catch{}return[...PASTE_SECS,...c.filter(x=>!PASTE_SECS.includes(x))];}
+function secList(){return[...PASTE_SECS];}
 document.addEventListener('change',e=>{const sel=e.target;if(!sel||!sel.classList||!sel.classList.contains('track-section')||sel.value!=='__new')return;
 const n=(prompt('区分の名前を入力','')||'').trim();
 if(!n){sel.value='';return;}
-const c=loadConfig();if(!c.subgenres)c.subgenres={};const l=Array.isArray(c.subgenres.__secs)?c.subgenres.__secs.slice():[];if(!secList().includes(n)){l.push(n);c.subgenres.__secs=l;try{saveConfig(c);}catch{}}
 document.querySelectorAll('.track-section').forEach(x=>{if(![...x.options].some(o=>o.value===n)){const o=document.createElement('option');o.value=n;o.textContent=n;x.insertBefore(o,x.querySelector('option[value="__new"]'));}});
 sel.value=n;});
 function squeezeLead(l){return String(l).replace(/^([^\dOolI|S]{0,3})([0-9OolI|S](?:\s?[0-9OolI|S]){5,7})(?=\D|$)/,(m,p,d)=>{const t=d.replace(/\s/g,'');if((t.match(/\d/g)||[]).length<4)return m;return p+t.replace(/[Oo]/g,'0').replace(/[lI|]/g,'1').replace(/S/g,'5');});}
