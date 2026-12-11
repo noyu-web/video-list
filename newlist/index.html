@@ -1063,9 +1063,11 @@ parseGenres(item.genres||item.genre||'').forEach(g=>{if(isOG(g.genre)&&g.subgenr
 (item.members||[]).forEach(m=>Object.entries(c.otherMembers||{}).forEach(([grp,a])=>{if((a||[]).includes(m)&&ogGroups(c).includes(grp)&&!out.includes(grp))out.push(grp);}));
 return out;
 }
+const GRP_COL={'Snow Man':['#ffffff','#555555'],'なにわ男子':['#ffd6e8','#a4133c'],'Travis Japan':['#e3d7ff','#4a2a8a'],'timelesz':['#e3d7ff','#4a2a8a'],'Sexy Zone':['#ffd6d6','#8a1f2b'],'WEST.':['#ffd6d6','#8a1f2b'],'King&Prince':['#4a4a4a','#ffe9a8'],'嵐':['#cfe4ff','#003d7a'],'Kis-My-Ft2':['#ffd6d6','#8a1f2b'],'SUPER EIGHT':['#4a4a4a','#ffffff'],'Hey! Say! JUMP':['#ffd6d6','#8a1f2b'],'A.B.C-Z':['#ffd6d6','#8a1f2b'],'Aぇ! group':['#ffd6d6','#8a1f2b'],'NEWS':['#e3d7ff','#4a2a8a'],'KAT-TUN':['#4a4a4a','#ffffff'],'DOMOTO(KinKi kids)':['#cfe4ff','#003d7a'],'V6':['#cfe4ff','#003d7a'],'ふぉ〜ゆ〜':['#c9f2d8','#14532d'],'美少年':['#cfe4ff','#003d7a'],'HiHi Jets':['#cfe4ff','#003d7a'],'7 MEN 侍':['#ffd6d6','#8a1f2b'],'IMP.':['#ffd6e8','#a4133c'],'Number_i':['#ffd6d6','#8a1f2b'],'7ORDER':['#c9f2d8','#14532d'],'KEY TO LIT':['#ffffff','#555555'],'Lilかんさい':['#cfe4ff','#003d7a'],'少年忍者':['#cfe4ff','#003d7a'],'ACEes':['#ffffff','#555555'],'AmBitious':['#cfe4ff','#003d7a'],'B＆ZAI':['#cfe4ff','#003d7a'],'Boys be':['#cfe4ff','#003d7a']};
+function grpColStyle(item,g){const gs=itemGroups(item);if(gs.length!==1||gs[0]!==g)return'';const c=GRP_COL[g];if(!c)return'';return 'background:'+c[0]+';color:'+c[1]+(c[0]==='#ffffff'?';box-shadow:inset 0 0 0 1px #d9d9d9':'')+';';}
 function groupTagsHTML(item){
 if((item.members||[]).some(m=>!isSixTONESMember(m)))return'';
-return itemGroups(item).map(g=>`<span class="tag" data-xs="${esc(g)}" style="cursor:pointer;font-size:11px;padding:2px 9px;background:#ffffff;color:#d77ba5;font-weight:600;border-radius:6px">${esc(g)}</span>`).join('');
+return itemGroups(item).map(g=>`<span class="tag" data-xs="${esc(g)}" style="cursor:pointer;font-size:11px;padding:2px 9px;background:#ffffff;color:#d77ba5;font-weight:600;border-radius:6px;${grpColStyle(item,g)}">${esc(g)}</span>`).join('');
 }
 function parseMeta(item){try{const o=JSON.parse((item&&item.meta)||'{}');if(!o||typeof o!=='object')return{};if(o.res||o.size||o.loc){const tr=Array.isArray(o.tr)?o.tr.slice():[];const t0=tr[0]||{};if(!(t0.res||t0.size||t0.loc)){tr[0]={res:o.res||'',size:o.size||'',loc:o.loc||''};}o.tr=tr;delete o.res;delete o.size;delete o.loc;}return o;}catch{return{};}}
 function metaText(item){if(!isAdmin)return'';const m=parseMeta(item);const one=o=>[o.label,o.res,o.mp||mpOf(o.res),o.size,o.dur,o.loc].filter(Boolean).join(' ');return[one(m),...(Array.isArray(m.tr)?m.tr:[]).flatMap(o=>[one(o||{}),...((o&&Array.isArray(o.more)&&o.more)||[]).map(one)])].filter(Boolean).join(' ');}
@@ -1851,7 +1853,7 @@ function openDetailModal(item){
 document.getElementById('detailTitle').textContent=item.title;
 const genres=parseGenres(item.genres||item.genre||'');
 document.getElementById('detailGenres').innerHTML='';
-document.getElementById('detailMembers').innerHTML=(item.members||[]).map(m=>`<span class="tag ${memberClass(m)}" data-xs="${esc(m)}" style="cursor:pointer">${esc(m)}</span>`).join('')+groupTagsHTML(item);
+document.getElementById('detailMembers').innerHTML=(item.members||[]).map(m=>`<span class="tag ${memberClass(m)}" data-xs="${esc(m)}" style="cursor:pointer;${grpColStyle(item,m)}">${esc(m)}</span>`).join('')+groupTagsHTML(item);
 document.getElementById('detailExchange').innerHTML=`<span class="exchange-badge ${exchangeClass(item.exchange)}">${exchangeLabel(item.exchange)}</span>`;
 document.getElementById('detailFileInfo').innerHTML='';
 const schedules=schedUnion(item);
