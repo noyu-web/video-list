@@ -419,7 +419,7 @@ let tabsManaged=false;
 function tabList(){
   const list=['全部',...baseGenres];
   const hasNone=items.some(it=>!genresOf(it).some(x=>baseGenres.includes(x)));
-  if(hasNone)list.push('未設定');
+  if(hasNone&&dataReady)list.push('未設定');
   return list;
 }
 function allGenreChoices(){return tabList().filter(x=>x!=='全部'&&x!=='未設定');}
