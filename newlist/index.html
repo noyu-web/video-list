@@ -1651,7 +1651,7 @@ window._shown=data;if(!data.length){list.innerHTML='<div class="empty"><div clas
 let _tl='';list.innerHTML=data.map((item,idx)=>{
 let hd='';const _g=_sr.get(item.id);if(_g&&_g.first)hd='<div class="sr-h" data-sr="'+esc(_g.k)+'"><span>'+esc(_g.label)+'</span><span class="sr-n">'+_g.n+'件 '+(_srOpen.has(_g.k)?'－':'＋')+'</span></div>';if(sortOrder==='timeline'){const g=gd(item),m=/^(\d{4})\D+(\d{1,2})/.exec(g);const tk=m?m[1]+'年'+Number(m[2])+'月':'日付なし';if(tk!==_tl){_tl=tk;hd='<div class="tl-h">'+tk+'</div>';}}
 return hd+`<div class="card${selectMode&&selected.has(item.id)?' sel':''}${isAdmin&&checkedSet.has(item.id)?' checked':''}${_g?' sr-in':''}"${_g?` data-srk="${esc(_g.k)}"${_srOpen.has(_g.k)?'':' style="display:none"'}`:''} data-detail="${item.id}"><div class="card-main">${selectMode?`<div class="sel-box">✓</div>`:''}<div class="card-info">
-<div class="card-title">${isNew(item)?'<span class="new-badge">NEW</span>':''}${esc(item.title)}</div>
+<div class="card-title" style="${(()=>{const gs=itemGroups(item);return gs.length===1&&GRP_COL[gs[0]]?'color:'+GRP_COL[gs[0]][1]:''})()}">${isNew(item)?'<span class="new-badge">NEW</span>':''}${esc(item.title)}</div>
 <div class="card-meta" style="margin-top:3px">
 ${(item.members||[]).filter(m=>isSixTONESMember(m)).map(m=>`<span class="tag ${memberClass(m)}" style="font-size:10px;padding:1px 7px;cursor:pointer" onclick="event.stopPropagation();crossSearch(this.dataset.m)" data-m="${esc(m)}" title="${esc(m)}で絞り込む">${esc(m)}</span>`).join('')}
 </div>
