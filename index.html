@@ -1891,7 +1891,7 @@ if(sec !== currentSec) { flushSec(); currentSec=sec; }
 const badge=dist&&dist!=='none'?`<span class="exchange-badge ${dist==='ok'?'exchange-ok':'exchange-ng'} trk-ex">${distLabel[dist]}</span>`:'';
 const dp=typeof t==='string'?'':(t.date||''),tp=typeof t==='string'?'':(t.time||'');
 const dateBadge='';
-const _hit=tmembers.some(m=>F.members.has(m));const memberBadges0=0;const memberBadges=tmembers.map(m=>`<span class="tag ${memberClass(m)}${F.members.has(m)?' tag-hit':''}" data-xs="${esc(m)}" style="font-size:10px;padding:1px 6px;cursor:pointer">${esc(m)}</span>`).join('');
+const _hit=tmembers.some(m=>F.members.has(m));const memberBadges0=0;const memberBadges=tmembers.map(m=>`<span class="tag ${memberClass(m)}${F.members.has(m)?' tag-hit':''}" data-xs="${esc(m)}" style="font-size:9px!important;padding:0 5px!important;cursor:pointer">${esc(m)}</span>`).join('');
 const memberSpan=memberBadges?`<span style="display:inline-flex;flex-wrap:wrap;gap:3px">${memberBadges}</span>`:'';
 secItems.push(`<div class="trk-row${_hit?' trk-hit':''}${(dp&&!title&&!memberBadges)?' trk-dateonly':''}" data-d="${esc(dp)}" data-y="${esc(String(dp||'').slice(0,4))}" style="padding:12px 0;border-bottom:1px solid #f3e1ea">
 ${dp?`<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:16px;font-weight:800;color:#e0558f;letter-spacing:.02em">${fmtDJ(dp)}</span>${tp?tp.split(/[\/、,\s]+/).filter(Boolean).map(x=>`<span style="font-size:12px;font-weight:700;color:#c95a88;background:#fdeef4;border:1px solid #f8dbe7;border-radius:999px;padding:1px 8px;letter-spacing:.03em">${esc(x)}</span>`).join(''):''}${title?'':(badge||memberSpan?`<div style="flex:0 0 100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:2px">${badge}${memberSpan}</div>`:'')}</div>`:''}
@@ -4224,6 +4224,6 @@ pg.textContent=ok+'件を戻しました'+(ex?'／同じIDがすでにあり'+ex
 };
 })();
 </script>
-<style>.cm-bg{align-items:stretch!important;justify-content:flex-start!important}.cm-sheet{width:82%!important;max-width:330px!important;height:100%!important;max-height:100%!important;border-radius:0 20px 20px 0!important;animation:cmSlideL .25s ease}@keyframes cmSlideL{from{transform:translateX(-100%)}to{transform:translateX(0)}}</style><style>#detailModal .tag{font-size:9px!important;padding:0 5px!important;border-radius:8px!important}</style></body>
+<style>.cm-bg{align-items:stretch!important;justify-content:flex-start!important}.cm-sheet{width:82%!important;max-width:330px!important;height:100%!important;max-height:100%!important;border-radius:0 20px 20px 0!important;animation:cmSlideL .25s ease}@keyframes cmSlideL{from{transform:translateX(-100%)}to{transform:translateX(0)}}</style><style>#detailModal .tag,#trkBox .tag,.trk-row .tag{font-size:9px!important;padding:0 5px!important;border-radius:8px!important}</style></body>
 </html>
 
