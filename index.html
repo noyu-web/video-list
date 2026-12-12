@@ -451,6 +451,7 @@ body.kana-on #cardList{padding-right:28px}
 <button class="btn" id="titleRepBtn" style="background:var(--pink-pale);color:var(--pink-dark);border:1.5px solid var(--pink-light)">題名置換</button>
 <button class="btn" id="trashBtn" style="background:var(--pink-pale);color:var(--pink-dark);border:1.5px solid var(--pink-light)">ごみ箱</button>
 <button class="btn" id="dateOnlyBulkBtn" style="background:var(--pink-pale);color:var(--pink-dark);border:1.5px solid var(--pink-light)">日付だけを発売日へ</button>
+<button class="btn" id="genreCleanBtn" style="background:var(--pink-pale);color:var(--pink-dark);border:1.5px solid var(--pink-light)">残ってるジャンル掃除</button>
 </div>
 
 <div class="active-bar" id="activeBar"></div>
@@ -4224,6 +4225,29 @@ pg.textContent=ok+'件を戻しました'+(ex?'／同じIDがすでにあり'+ex
 };
 })();
 </script>
-<style>.cm-bg{align-items:stretch!important;justify-content:flex-start!important}.cm-sheet{width:82%!important;max-width:330px!important;height:100%!important;max-height:100%!important;border-radius:0 20px 20px 0!important;animation:cmSlideL .25s ease}@keyframes cmSlideL{from{transform:translateX(-100%)}to{transform:translateX(0)}}</style><style>header,.tabs-wrap,.side-seg,.cm-sheet{background:#fdf0f5!important}#cmList>a.cm-link.cur{background:#fbe3ee!important}</style><style>#gapSel{display:none!important}</style><style>.subtabs-wrap{-webkit-mask-image:linear-gradient(to right,#000 70%,transparent);mask-image:linear-gradient(to right,#000 70%,transparent)}</style></body>
+<style>.cm-bg{align-items:stretch!important;justify-content:flex-start!important}.cm-sheet{width:82%!important;max-width:330px!important;height:100%!important;max-height:100%!important;border-radius:0 20px 20px 0!important;animation:cmSlideL .25s ease}@keyframes cmSlideL{from{transform:translateX(-100%)}to{transform:translateX(0)}}</style><style>header,.tabs-wrap,.side-seg,.cm-sheet{background:#fdf0f5!important}#cmList>a.cm-link.cur{background:#fbe3ee!important}</style><style>#gapSel{display:none!important}</style><style>.subtabs-wrap{-webkit-mask-image:linear-gradient(to right,#000 70%,transparent);mask-image:linear-gradient(to right,#000 70%,transparent)}</style>
+<script>
+document.getElementById('genreCleanBtn').addEventListener('click',async function(){
+ var known=new Set((cfg.genres||[]));
+ var targets=[];
+ (cachedVideos||[]).forEach(function(v){
+  var gs=parseGenres(v.genres||v.genre||'');
+  var bad=gs.filter(function(g){return !known.has(g.genre)});
+  if(bad.length)targets.push({v:v,gs:gs,bad:bad});
+ });
+ if(!targets.length){alert('残ってるジャンルはありません');return;}
+ var names=[...new Set(targets.flatMap(function(t){return t.bad.map(function(g){return g.genre})}))];
+ if(!confirm('設定に無いジャンルが '+targets.length+' 件に残っています。\n'+names.join('、')+'\n\nこれらをデータから消しますか？'))return;
+ var ok=0;
+ for(var i=0;i<targets.length;i++){
+  var t=targets[i];
+  var video=Object.assign({},t.v,{genres:JSON.stringify(t.gs.filter(function(g){return known.has(g.genre)}))});
+  if(await writeVideo(video,false))ok++;
+ }
+ alert(ok+' / '+targets.length+' 件を掃除しました。再読み込みします。');
+ location.reload();
+});
+</script>
+</body>
 </html>
 
