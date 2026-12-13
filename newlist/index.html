@@ -425,7 +425,11 @@ body.kana-on #cardList{padding-right:28px}
 #cfBox .cf-n{background:#fff7fa;border:1px solid #d5d9e0;color:#4b5563}
 #cfBox .cf-y{background:#fff7fa;border:1px solid #b8bec9;color:#4b5563}
 </style>
-<style>.trk-sec{font-size:14px!important;font-weight:800!important}</style><style>#detailModal #trkBox .trk-sec,#trkBox .trk-sec{border-bottom:2px solid var(--pink)!important;padding:0 0 6px!important;margin:20px 0 0!important}#detailModal .trk-row{border-bottom-color:#eceef1!important}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@300;400;500&display=swap" rel="stylesheet"></head>
+<style>.trk-sec{font-size:14px!important;font-weight:800!important}</style><style>#detailModal #trkBox .trk-sec,#trkBox .trk-sec{border-bottom:2px solid var(--pink)!important;padding:0 0 6px!important;margin:20px 0 0!important}#detailModal .trk-row{border-bottom-color:#eceef1!important}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@300;400;500&display=swap" rel="stylesheet"><style>
+/* お気に入り人数（管理人だけ） */
+.fav-count{display:inline-flex;align-items:center;min-width:24px;margin-left:1px;color:#c95f8b;font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+</style>
+</head>
 <body>
 
 <header>
@@ -1016,6 +1020,98 @@ const FAV_KEY='fav_ids_'+CHECK_LIST;
 const favSet=new Set();
 try{JSON.parse(localStorage.getItem(FAV_KEY)||'[]').forEach(i=>favSet.add(String(i)));}catch{}
 function saveFav(){try{localStorage.setItem(FAV_KEY,JSON.stringify([...favSet]));}catch{}}
+/* ===== お気に入り人数（管理人だけ表示） ===== */
+const favCounts=new Map();
+let favCountsLoaded=false,favCountsLoading=false,favSyncing=false,_favVisitorId='';
+function favVisitorId(){
+ if(_favVisitorId)return _favVisitorId;
+ try{
+  _favVisitorId=localStorage.getItem('fav_visitor_id')||'';
+  if(!_favVisitorId){
+   _favVisitorId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('v'+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));
+   localStorage.setItem('fav_visitor_id',_favVisitorId);
+  }
+ }catch{
+  if(!_favVisitorId)_favVisitorId='v'+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+ }
+ return _favVisitorId;
+}
+const FAV_PENDING_KEY='fav_pending_'+CHECK_LIST;
+function favPending(){
+ try{const o=JSON.parse(localStorage.getItem(FAV_PENDING_KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch{return{};}
+}
+function saveFavPending(o){try{localStorage.setItem(FAV_PENDING_KEY,JSON.stringify(o));}catch{}}
+function updateFavoriteCountBadges(){
+ if(!isAdmin||!favCountsLoaded)return;
+ document.querySelectorAll('#cardList [data-fav]').forEach(btn=>{
+  const id=String(btn.dataset.fav),n=favCounts.get(id)||0;
+  let badge=btn.parentElement?btn.parentElement.querySelector('.fav-count'):null;
+  if(!badge){badge=document.createElement('span');badge.className='fav-count';btn.after(badge);}
+  badge.textContent='♡'+n;
+  badge.title='お気に入り人数';
+  badge.setAttribute('aria-label','お気に入り人数 '+n+'人');
+ });
+}
+async function loadFavoriteCounts(force){
+ if(!isAdmin||favCountsLoading||(favCountsLoaded&&!force))return;
+ favCountsLoading=true;
+ try{
+  const d=await jsonp({action:'getFavoriteCounts',list:CHECK_LIST,token});
+  if(d&&d.ok&&d.counts&&typeof d.counts==='object'){
+   favCounts.clear();
+   Object.entries(d.counts).forEach(([id,n])=>favCounts.set(String(id),Number(n)||0));
+   favCountsLoaded=true;
+   updateFavoriteCountBadges();
+  }
+ }catch{}finally{favCountsLoading=false;}
+}
+async function flushFavoritePending(){
+ if(favSyncing)return;
+ favSyncing=true;
+ try{
+  while(true){
+   const pending=favPending(),ids=Object.keys(pending);
+   if(!ids.length)break;
+   const id=String(ids[0]),value=!!pending[ids[0]];
+   let d=null;
+   try{
+    const controller=(window.AbortController)?new AbortController():null;
+    const timer=controller?setTimeout(()=>controller.abort(),15000):0;
+    try{
+     const r=await fetch(GAS_URL+'?action=setFavoriteCount',{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({list:CHECK_LIST,itemId:id,visitorId:favVisitorId(),value}),
+      keepalive:true,
+      signal:controller?controller.signal:undefined
+     });
+     d=await r.json();
+    }finally{if(timer)clearTimeout(timer);}
+   }catch{break;}
+   if(!d||!d.ok){
+    if(d&&d.error==='invalid'){
+     const p=favPending();delete p[id];saveFavPending(p);continue;
+    }
+    break;
+   }
+   const p=favPending();
+   if(p[id]===value)delete p[id];
+   saveFavPending(p);
+   if(isAdmin&&typeof d.count==='number'){
+    favCounts.set(id,Number(d.count)||0);
+    favCountsLoaded=true;
+    updateFavoriteCountBadges();
+   }
+  }
+ }finally{favSyncing=false;}
+}
+function queueFavoriteSync(id,value){
+ const p=favPending();p[String(id)]=!!value;saveFavPending(p);
+ flushFavoritePending();
+}
+setTimeout(()=>flushFavoritePending(),0);
+setInterval(()=>{if(isAdmin&&!document.hidden)loadFavoriteCounts(true);},60000);
+
 const OTHER_ACTION='getVideos2',OTHER_LABEL='所持リスト②';
 const OTHER_SAVE='saveVideo2',OTHER_CFG='getFullConfig2',OWN_DELETE='deleteVideo',OTHER_NAME='②';
 let selectMode=false,reorderMode=false,lastShown=[],bulkBusy=false;
@@ -1639,7 +1735,7 @@ data=[...data].sort((a,b)=>(o[a.exchange]??9)-(o[b.exchange]??9));
 {const gp=document.getElementById('gapSel').value;if(gp==='recent'){const rm=recentMap();data=data.filter(it=>rm[it.id]).sort((a,b)=>rm[b.id]-rm[a.id]);}}
 const _sr=new Map();
 if(sortOrder==='series'&&!selectMode&&!reorderMode){
-const by=new Map();data.forEach((it,i)=>{const k=seriesKey(it.title);const key=k.length>=2?k:'\u0000'+it.id;if(!by.has(key))by.set(key,{i,items:[]});by.get(key).items.push(it);});
+const by=new Map();data.forEach((it,i)=>{const k=seriesKey(it.title);const key=k.length>=2?k:'^@'+it.id;if(!by.has(key))by.set(key,{i,items:[]});by.get(key).items.push(it);});
 const out=[];[...by.entries()].forEach(([k,g])=>{if(g.items.length>=2){const label=commonPrefix(g.items.map(x=>String(x.title)))||g.items[0].title;g.items.forEach((it,j)=>_sr.set(it.id,{k,first:j===0,n:g.items.length,label}));}g.items.forEach(it=>out.push(it));});
 data=out;
 }
@@ -1655,7 +1751,7 @@ return hd+`<div class="card${selectMode&&selected.has(item.id)?' sel':''}${isAdm
 <div class="card-meta" style="margin-top:3px">
 ${(item.members||[]).filter(m=>isSixTONESMember(m)).map(m=>`<span class="tag ${memberClass(m)}" style="font-size:10px;padding:1px 7px;cursor:pointer" onclick="event.stopPropagation();crossSearch(this.dataset.m)" data-m="${esc(m)}" title="${esc(m)}で絞り込む">${esc(m)}</span>`).join('')}
 </div>
-</div><div class="card-side"><span class="exchange-badge ${exchangeClass(item.exchange)}">${exchangeLabel(item.exchange)}</span>${selectMode||reorderMode?'':`<button type="button" class="fav-btn${favSet.has(item.id)?' on':''}" data-fav="${item.id}" aria-label="お気に入り">${HEART_SVG}</button>`}</div></div>
+</div><div class="card-side"><span class="exchange-badge ${exchangeClass(item.exchange)}">${exchangeLabel(item.exchange)}</span>${selectMode||reorderMode?'':`<button type="button" class="fav-btn${favSet.has(item.id)?' on':''}" data-fav="${item.id}" aria-label="お気に入り">${HEART_SVG}</button>${isAdmin&&favCountsLoaded?`<span class="fav-count" title="お気に入り人数" aria-label="お気に入り人数 ${favCounts.get(String(item.id))||0}人">♡${favCounts.get(String(item.id))||0}</span>`:''}`}</div></div>
 ${reorderMode?`<div class="mv-bar"><span class="mv-no">${idx+1} / ${data.length}</span><div class="mv-grip" data-id="${item.id}">ドラッグ</div><button data-mv="top" data-id="${item.id}" ${idx===0?'disabled':''}>⤒</button><button data-mv="up" data-id="${item.id}" ${idx===0?'disabled':''}>↑</button><button data-mv="down" data-id="${item.id}" ${idx===data.length-1?'disabled':''}>↓</button><button data-mv="bottom" data-id="${item.id}" ${idx===data.length-1?'disabled':''}>⤓</button></div>`:''}
 ${isAdmin&&!selectMode&&!reorderMode?`<div class="card-admin"><label class="chk-wrap"><input type="checkbox" class="chk" data-chk="${item.id}" ${checkedSet.has(item.id)?'checked':''}><span>確認済み</span></label><div class="toggle-wrap"><label class="toggle"><input type="checkbox" ${item.exchange==='ok'?'checked':''} data-toggle="${item.id}"><span class="toggle-slider"></span></label></div><div class="card-actions"><button class="btn-sm btn-edit" data-edit="${item.id}">編集</button><button class="btn-sm btn-delete" data-delete="${item.id}">削除</button></div></div>`:''}</div>`;
 }).join('');
@@ -1694,10 +1790,10 @@ badge.className='mode-badge '+(isAdmin?'admin':'view');
 document.getElementById('loginBtn').classList.toggle('hidden',isAdmin);
 document.getElementById('settingsBtn').style.display=isAdmin?'':'none';document.getElementById('opsBtn').style.display=isAdmin?'':'none';
 document.getElementById('adminToolbar').classList.toggle('hidden',!isAdmin);
-if(!isAdmin){checkedSet.clear();checksLoaded=false;try{localStorage.removeItem('checks_ls_'+CHECK_LIST);}catch{}selectMode=false;selected.clear();if(reorderMode){reorderMode=false;document.getElementById('sortSelect').disabled=false;}updateReorderBar();}
+if(!isAdmin){favCounts.clear();favCountsLoaded=false;checkedSet.clear();checksLoaded=false;try{localStorage.removeItem('checks_ls_'+CHECK_LIST);}catch{}selectMode=false;selected.clear();if(reorderMode){reorderMode=false;document.getElementById('sortSelect').disabled=false;}updateReorderBar();}
 updateBulkBar();
 if(isAdmin)hydrateChecksCache();
-if(isAdmin&&!checksLoaded)loadChecks();
+if(isAdmin&&!checksLoaded)loadChecks();if(isAdmin)loadFavoriteCounts();
 if(isAdmin)ensureOtherGroups();
 renderTabs();renderSubtabs();renderList();
 }
@@ -1864,7 +1960,7 @@ schDiv.innerHTML='<div style="font-size:13px;font-weight:700;color:#4b5563;margi
 '<div style="background:#fff7fa;border:1.5px solid #d5d9e0;border-radius:12px;padding:2px 14px;margin-bottom:14px">'+
 schedules.map((s,si)=>`<div style="padding:10px 0;border-bottom:1px solid #d5d9e0">
 <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:16px;font-weight:800;color:#4b5563;letter-spacing:.02em">${fmtDJ(s.date)}</span>${s.times&&s.times.length?`<span style="font-size:13px;font-weight:600;color:#4b5563;letter-spacing:.03em">${s.times.map(t=>esc(t)).join(' / ')}</span>`:''}</div>
-${(()=>{if(!isAdmin)return'';let trs=[];try{trs=JSON.parse(item.tracks||'[]');}catch{}const trf=parseMeta(item).tr||[];const one=o=>[o.label?'\u0001'+o.label+'\u0002':'',o.res,o.mp||mpOf(o.res),o.size,o.dur,o.loc].filter(Boolean).join('　');const out=[];const sc=s.info||{};[one(sc),...(sc.more||[]).map(one)].filter(Boolean).forEach(x=>out.push(x));if(!out.length)trs.forEach((t,ti)=>{if(!t||typeof t==='string'||t.date!==s.date)return;const fo=trf[ti]||{};[one(fo),...(fo.more||[]).map(one)].filter(Boolean).forEach(x=>out.push((t.time?t.time+'　':'')+x));});return out.map(x=>`<div style="margin-top:5px"><span style="display:inline-block;font-size:12px;font-weight:500;color:#4b5563;line-height:1.5">${esc(x).replace(/\u0001([^\u0002]*)\u0002/,'<b style="font-weight:700;color:#4b5563;font-size:13px">$1</b>')}</span></div>`).join('');})()}
+${(()=>{if(!isAdmin)return'';let trs=[];try{trs=JSON.parse(item.tracks||'[]');}catch{}const trf=parseMeta(item).tr||[];const one=o=>[o.label?'^A'+o.label+'^B':'',o.res,o.mp||mpOf(o.res),o.size,o.dur,o.loc].filter(Boolean).join('　');const out=[];const sc=s.info||{};[one(sc),...(sc.more||[]).map(one)].filter(Boolean).forEach(x=>out.push(x));if(!out.length)trs.forEach((t,ti)=>{if(!t||typeof t==='string'||t.date!==s.date)return;const fo=trf[ti]||{};[one(fo),...(fo.more||[]).map(one)].filter(Boolean).forEach(x=>out.push((t.time?t.time+'　':'')+x));});return out.map(x=>`<div style="margin-top:5px"><span style="display:inline-block;font-size:12px;font-weight:500;color:#4b5563;line-height:1.5">${esc(x).replace(/^A([^^B]*)^B/,'<b style="font-weight:700;color:#4b5563;font-size:13px">$1</b>')}</span></div>`).join('');})()}
 </div>`).join('')+'</div>';
 }else schDiv.innerHTML='';
 // 収録内容
@@ -1906,7 +2002,7 @@ secItems.push(`<div class="trk-row${_hit?' trk-hit':''}${(dp&&!title&&!memberBad
 ${dp?`<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:16px;font-weight:800;color:#4b5563;letter-spacing:.02em">${fmtDJ(dp)}</span>${tp?`<span style="font-size:13px;font-weight:600;color:#4b5563;letter-spacing:.03em">${esc(tp)}</span>`:''}${title?'':(badge||memberSpan?`<div style="flex:0 0 100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:2px">${badge}${memberSpan}</div>`:'')}</div>`:''}
 ${title?`<div style="font-size:14px;line-height:1.5;color:#4b5563;margin-top:${dp?3:0}px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">${esc(title)}${badge}${memberSpan}</div>`:''}
 ${(!dp&&!title&&memberBadges)?`<div style="display:flex;flex-wrap:wrap;gap:3px">${memberBadges}</div>`:''}
-${(()=>{if(!isAdmin)return'';const fo=(parseMeta(item).tr||[])[ti]||{};const one=o=>[o.label?'\u0001'+o.label+'\u0002':'',o.res,o.mp||mpOf(o.res),o.size,o.dur,o.loc].filter(Boolean).join('　');const tx=[one({label:fo.label,res:fo.res,mp:fo.mp,size:fo.size,dur:fo.dur,loc:fo.loc}),...(fo.more||[]).map(one)].filter(Boolean);return tx.length?tx.map(x=>`<div style="margin-top:5px"><span style="display:inline-block;font-size:12px;font-weight:500;color:#4b5563;line-height:1.5">${esc(x).replace(/\u0001([^\u0002]*)\u0002/,'<b style="font-weight:700;color:#4b5563;font-size:13px">$1</b>')}</span></div>`).join(''):'';})()}
+${(()=>{if(!isAdmin)return'';const fo=(parseMeta(item).tr||[])[ti]||{};const one=o=>[o.label?'^A'+o.label+'^B':'',o.res,o.mp||mpOf(o.res),o.size,o.dur,o.loc].filter(Boolean).join('　');const tx=[one({label:fo.label,res:fo.res,mp:fo.mp,size:fo.size,dur:fo.dur,loc:fo.loc}),...(fo.more||[]).map(one)].filter(Boolean);return tx.length?tx.map(x=>`<div style="margin-top:5px"><span style="display:inline-block;font-size:12px;font-weight:500;color:#4b5563;line-height:1.5">${esc(x).replace(/^A([^^B]*)^B/,'<b style="font-weight:700;color:#4b5563;font-size:13px">$1</b>')}</span></div>`).join(''):'';})()}
 </div>`);
 });
 flushSec();
@@ -3130,6 +3226,7 @@ function toggleFav(id,btn){
 if(favSet.has(id))favSet.delete(id);else favSet.add(id);
 saveFav();
 const on=favSet.has(id);
+queueFavoriteSync(id,on);
 btn.classList.toggle('on',on);
 updateFavOnlyBtn();
 if(F.fav.size)renderList();
