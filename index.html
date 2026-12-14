@@ -4250,40 +4250,6 @@ document.getElementById('genreCleanBtn').addEventListener('click',async function
 </script>
 <style>.tool-row select,.tool-row .fav-only{height:36px!important;font-size:13px!important;padding:0 12px!important;border-radius:8px!important;box-sizing:border-box!important}.tool-row .fav-only{display:inline-flex!important;align-items:center!important;gap:4px!important}</style>
 
-<style>
-.morph-head{position:relative;width:38px;height:38px;flex:0 0 auto;transition:width .52s cubic-bezier(.34,1.35,.64,1)}
-.morph-head.open{width:min(210px,52vw)}
-.morph-head input{width:100%;height:100%;box-sizing:border-box;border:4px solid var(--pink,#e88cae)!important;border-radius:999px!important;background:#fff!important;padding:0 16px!important;font-size:14px!important;font-weight:700;color:#555;outline:none;cursor:pointer;caret-color:transparent;font-family:inherit}
-.morph-head.open input{cursor:text;caret-color:var(--pink,#e88cae)}
-.morph-head input::placeholder{color:#aaa;font-weight:700;opacity:0;transition:opacity .25s ease .18s}
-.morph-head.open input::placeholder{opacity:1}
-.morph-head input::-webkit-search-cancel-button{display:none}
-.morph-head-handle{position:absolute;right:-5px;bottom:0;width:16px;height:5px;background:var(--pink,#e88cae);border-radius:999px;transform:rotate(45deg);transform-origin:left center;pointer-events:none;transition:transform .42s cubic-bezier(.34,1.35,.64,1),opacity .25s ease}
-.morph-head.open .morph-head-handle{transform:rotate(45deg) scaleX(0);opacity:0}
-.morph-head-badge{position:absolute;top:-6px;right:-8px;background:var(--pink,#e88cae);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px;display:none;pointer-events:none}
-.morph-head.has .morph-head-badge{display:block}
-</style>
-<script>
-(function(){
-var btn=document.getElementById('searchBtn');if(!btn||document.querySelector('.morph-head'))return;
-var wrap=document.createElement('div');wrap.className='morph-head';
-wrap.innerHTML='<input type="search" placeholder="キーワード" title="空白=AND ／ |=OR" aria-label="検索"><span class="morph-head-handle"></span><span class="morph-head-badge">0</span>';
-btn.parentNode.insertBefore(wrap,btn);btn.style.display='none';
-var input=wrap.querySelector('input'),badge=wrap.querySelector('.morph-head-badge'),oldBadge=document.getElementById('filterBadge');
-function syncBadge(){var n=oldBadge?oldBadge.textContent:'0';badge.textContent=n;wrap.classList.toggle('has',btn.classList.contains('has'));}
-new MutationObserver(syncBadge).observe(btn,{attributes:true,attributeFilter:['class']});
-if(oldBadge)new MutationObserver(syncBadge).observe(oldBadge,{childList:true,characterData:true,subtree:true});
-syncBadge();
-function syncValue(){try{if(document.activeElement!==input&&typeof F!=='undefined'&&input.value!==F.q){input.value=F.q||'';wrap.classList.toggle('open',!!input.value.trim());}}catch(e){}}
-setInterval(syncValue,800);
-input.addEventListener('focus',function(){wrap.classList.add('open');try{if(typeof loadVideos==='function')loadVideos();}catch(e){}});
-input.addEventListener('blur',function(){if(!input.value.trim())wrap.classList.remove('open');});
-var timer=null;
-input.addEventListener('input',function(){wrap.classList.add('open');clearTimeout(timer);var val=input.value.trim();timer=setTimeout(function(){try{F.q=val;renderList();syncFilterSheet();}catch(e){}},150);});
-input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();btn.click();}if(e.key==='Escape'){input.blur();}});
-wrap.addEventListener('dblclick',function(){btn.click();});
-})();
-</script>
 </body>
 </html>
 
