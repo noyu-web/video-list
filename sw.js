@@ -1,4 +1,4 @@
-const C='vl-cache-1',F='vl-fonts-1';
+const C='vl-cache-2',F='vl-fonts-1';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
 self.addEventListener('fetch',e=>{
