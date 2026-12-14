@@ -1120,7 +1120,41 @@ setTimeout(()=>{if(window[name]){delete window[name];s.remove();reject(new Error
 }
 async function gasGet(params,timeout){return jsonp(params,timeout);}
 function normTitle(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
-function fold(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));}
+function fold(s){let x=String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));x=x.replace(/髙/g,'高').replace(/﨑/g,'崎').replace(/渡邊/g,'渡辺').replace(/ヶ/g,'け').replace(/ヵ/g,'か').replace(/ー/g,'').replace(/ゃ/g,'や').replace(/ゅ/g,'ゆ').replace(/ょ/g,'よ').replace(/っ/g,'つ').replace(/ぁ/g,'あ').replace(/ぃ/g,'い').replace(/ぅ/g,'う').replace(/ぇ/g,'え').replace(/ぉ/g,'お').replace(/ゎ/g,'わ');return x;}
+function searchAliasText(s){const x=fold(s);const a=[];const add=(keys,vals)=>{if(keys.some(k=>x.includes(fold(k))))a.push(vals);};
+add(['SixTONES','ストーンズ'], 'スト すとーんず sixtones');
+add(['京本大我'], 'きょも きょうもと たいが kyomoto taiga');
+add(['ジェシー'], 'じぇし jesse');
+add(['松村北斗'], 'ほくと まつむら hokuto');
+add(['田中樹'], 'じゅり たなか juri');
+add(['森本慎太郎'], 'しんたろう もりもと shintaro');
+add(['高地優吾','髙地優吾'], 'こーち こうち ゆうご kochi yugo');
+add(['Snow Man'], 'すの すのーまん snowman');
+add(['Travis Japan'], 'とらじゃ travisjapan');
+add(['なにわ男子'], 'なにわ naniwa');
+add(['Aぇ! group','Aぇ!group'], 'えーぐるーぷ aegroup');
+add(['7ORDER'], 'せぶんおーだー sevenorder');
+add(['初回盤A'], 'しょかいばんa a盤');
+add(['初回盤B'], 'しょかいばんb b盤');
+add(['通常盤'], 'つうじょうばん');
+add(['期間限定盤'], 'きかんげんていばん');
+add(['特典映像'], 'とくてんえいぞう とくてん');
+add(['音源'], 'おんげん');
+add(['円盤'], 'えんばん');
+add(['僕が僕じゃないみたいだ'], 'ぼくがぼくじゃないみたいだ ぼくぼく');
+add(['共鳴'], 'きょうめい');
+add(['音色'], 'ねいろ');
+add(['声'], 'こえ');
+add(['憧れの作家は人間じゃありませんでした'], 'あこがれのさっかはにんげんじゃありませんでした');
+add(['束の間の一花'], 'つかのまのいちか');
+add(['王様に捧ぐ薬指'], 'おうさまにささぐくすりゆび');
+add(['年下彼氏'], 'とししたかれし');
+add(['私立バカレア高校'], 'しりつばかれあこうこう ばかれあ');
+add(['仮面ティーチャー'], 'かめんてぃーちゃー');
+add(['監察医 朝顔'], 'かんさつい あさがお');
+add(['お兄ちゃん、ガチャ'], 'おにいちゃんがちゃ');
+add(['ブラック校則'], 'ぶらっくこうそく');
+return a.join(' ');}
 function failMsg(what){toastMsg(what+'に失敗しました。もう一度お試しください。');}
 async function gasPost(params,payload){
 const url=GAS_URL+'?'+new URLSearchParams({...params,token});
@@ -1379,7 +1413,7 @@ if(!ok)return false;
 }
 if(F.q){
 const hay=[item.title,[].concat(item.members||[]).join(' '),item.note||'',parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' '),trackTitles(item),metaText(item),String(parseMeta(item).al||'')].join(' ');
-const hayF=fold(hay);
+const hayF=fold(hay+" "+searchAliasText(hay));
 const segs=fold(F.q).split(/[|｜]/).map(x=>x.split(/\s+/).filter(Boolean)).filter(a=>a.length);
 if(segs.length&&!segs.some(terms=>terms.every(t=>hayF.includes(t))))return false;
 }
