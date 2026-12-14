@@ -539,6 +539,13 @@ body.kana-on #cardList{padding-right:28px}
 </div>
 </div>
 <div class="form-group">
+<label class="form-label">シリーズ名をまとめて設定（空で外す）</label>
+<div style="display:flex;gap:6px">
+<input class="form-input" id="bulkSeries" list="seriesSug" placeholder="シリーズ名" autocomplete="off">
+<button class="btn-save" id="bulkSeriesApply" style="flex-shrink:0">設定</button>
+</div>
+</div>
+<div class="form-group">
 <label class="form-label">出演者をまとめて変更</label>
 <input class="form-input" id="bulkMember" list="bulkMemberSug" placeholder="出演者名" autocomplete="off" style="margin-bottom:6px">
 <datalist id="bulkMemberSug"></datalist>
@@ -2867,6 +2874,11 @@ if(mode==='add')next=cur.some(x=>x.genre===g&&(x.subgenre||'')===sub)?cur:[...cu
 else next=[{genre:g,subgenre:sub}];
 return{...it,genres:JSON.stringify(next)};
 });
+});
+document.getElementById('bulkSeriesApply').addEventListener('click',()=>{
+const n=document.getElementById('bulkSeries').value.trim();
+if(!confirm(selected.size+'件のシリーズ名を'+(n?'「'+n+'」に設定':'外')+'します。よろしいですか？'))return;
+bulkRun(it=>{const m=parseMeta(it);if(n)m.sr=n;else delete m.sr;return{...it,meta:Object.keys(m).length?JSON.stringify(m):''};});
 });
 let mergeBusy=false;
 document.getElementById('bulkMergeBtn').addEventListener('click',async()=>{
