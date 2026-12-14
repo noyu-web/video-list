@@ -3834,7 +3834,7 @@ document.getElementById('cmList').innerHTML=L.filter(function(x){return !x[3]||a
 if(a||(typeof isAdmin!=='undefined'&&isAdmin)){var tb=document.getElementById('adminToolbar');var bs=[].slice.call(tb.querySelectorAll('button')).filter(function(b){return b.id!=='addBtn'&&b.style.display!=='none'&&!b.hidden&&!b.classList.contains('hidden');});var sb=document.getElementById('settingsBtn');if(sb)bs.unshift(sb);window._cmActs=bs;
 document.getElementById('cmList').innerHTML+='<div class="cm-sec">管理</div>'+bs.map(function(b,i){return '<div class="cm-link cm-act" data-act="'+i+'"><span>'+(b.textContent||'').trim()+'</span><span>›</span></div>';}).join('');}
 document.getElementById('cmList').innerHTML+='<div class="cm-link" id="cmLogin"><span>'+((a||(typeof isAdmin!=='undefined'&&isAdmin))?'ログアウト':'ログイン')+'</span><span>›</span></div>';
-var cl=document.getElementById('cmLogin');if(cl)cl.addEventListener('click',function(){close();setTimeout(function(){if(typeof openAuth==='function')openAuth();},60);});
+var cl=document.getElementById('cmLogin');if(cl)cl.addEventListener('click',function(){close();setTimeout(function(){if(typeof isAdmin!=='undefined'&&isAdmin){if(confirm('ログアウトしますか？')&&typeof logout==='function')logout();}else if(typeof openAuth==='function')openAuth();},60);});
 bg.classList.add('on');
 }
 document.getElementById('cmList').addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t)return;var b=window._cmActs[+t.dataset.act];close();setTimeout(function(){b&&b.click();},60);});
