@@ -1382,7 +1382,7 @@ try{const _a=JSON.parse(item.tracks||'[]');(Array.isArray(_a)?_a:[]).forEach(t=>
 return ys;
 }
 function trackTitles(item){
-try{const _a=JSON.parse(item.tracks||'[]');return(Array.isArray(_a)?_a:[]).map(t=>typeof t==='string'?t:(t&&t.title)||'').join(' ');}catch{return'';}
+try{const _a=JSON.parse(item.tracks||'[]');return(Array.isArray(_a)?_a:[]).map(t=>typeof t==='string'?t:[t&&t.title,t&&t.section,...((t&&t.members)||[])].filter(Boolean).join(' ')).join(' ');}catch{return'';}
 }
 function memGrpHit(item,genre,sub){try{const c=loadConfig();const nz=x=>String(x||'').replace(/[\s\u3000]/g,'').replace(/髙/g,'高').replace(/﨑/g,'崎').replace(/濱/g,'浜').replace(/邊|邉/g,'辺');
 const ms=[].concat(item.members||[]).map(nz);if(!ms.length)return false;
