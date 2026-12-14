@@ -1935,7 +1935,7 @@ if(sec !== currentSec) { flushSec(); currentSec=sec; }
 const badge=dist&&dist!=='none'?`<span class="exchange-badge ${dist==='ok'?'exchange-ok':'exchange-ng'} trk-ex">${distLabel[dist]}</span>`:'';
 const dp=typeof t==='string'?'':(t.date||''),tp=typeof t==='string'?'':(t.time||'');
 const dateBadge='';
-const _hit=tmembers.some(m=>F.members.has(m));const memberBadges0=0;const memberBadges=tmembers.map(m=>`<span class="tag ${memberClass(m)}${F.members.has(m)?' tag-hit':''}" data-xs="${esc(m)}" style="font-size:10px;padding:1px 6px;cursor:pointer">${esc(m)}</span>`).join('');
+const _qTerms=F.q?fold(F.q).split(/[|｜\s]+/).filter(x=>x.length>=2):[];const _rowText=[title,sec,tmembers.join(' '),dp,fo0.label||''].join(' ');const _rowF=fold(_rowText+' '+searchAliasText(_rowText));const _hit=tmembers.some(m=>F.members.has(m))||_qTerms.some(x=>_rowF.includes(x));const memberBadges0=0;const memberBadges=tmembers.map(m=>`<span class="tag ${memberClass(m)}${F.members.has(m)?' tag-hit':''}" data-xs="${esc(m)}" style="font-size:10px;padding:1px 6px;cursor:pointer">${esc(m)}</span>`).join('');
 const memberSpan=memberBadges?`<span style="display:inline-flex;flex-wrap:wrap;gap:3px">${memberBadges}</span>`:'';
 secItems.push(`<div class="trk-row${_hit?' trk-hit':''}${(dp&&!title&&!memberBadges)?' trk-dateonly':''}" data-d="${esc(dp)}" data-y="${esc(String(dp||'').slice(0,4))}" style="padding:12px 0;border-bottom:1px solid #d5d9e0">
 ${dp?`<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:16px;font-weight:800;color:#4b5563;letter-spacing:.02em">${fmtDJ(dp)}</span>${tp?`<span style="font-size:13px;font-weight:600;color:#4b5563;letter-spacing:.03em">${esc(tp)}</span>`:''}${title?'':(badge||memberSpan?`<div style="flex:0 0 100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:2px">${badge}${memberSpan}</div>`:'')}</div>`:''}
@@ -1954,6 +1954,7 @@ const note=document.getElementById('detailNote');
 const noteVal=item.note&&item.note!=='[]'&&item.note.trim()?item.note:'';
 note.innerHTML=noteVal?`<div style="font-size:12px;font-weight:600;color:#4b5563;margin-bottom:4px">メモ</div><div style="font-size:13px;background:#fff7fa;border-radius:8px;padding:8px 10px">${esc(noteVal)}</div>`:'';
 document.getElementById('detailModal').classList.remove('hidden');
+setTimeout(()=>{const h=document.querySelector('#trkBox .trk-hit');if(h)h.scrollIntoView({block:'center',behavior:'smooth'});},250);
 }
 document.getElementById('detailCloseBtn').addEventListener('click',()=>document.getElementById('detailModal').classList.add('hidden'));
 document.getElementById('detailModal').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden');});
