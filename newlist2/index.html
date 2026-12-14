@@ -1331,7 +1331,7 @@ const t=document.getElementById('tabs');
 if(currentGenre!=='すべて')currentSide=isOG(currentGenre)?'og':'st';
 document.querySelectorAll('#sideSeg button').forEach(b=>b.classList.toggle('on',b.dataset.side===currentSide));
 t.innerHTML=cfg.genres.filter(g=>g==='すべて'||(currentSide==='og')===!!isOG(g)).map(g=>{const pr=_fresh?progressFor(g):null;return `<button class="tab ${currentGenre===g?'active':''}" data-g="${esc(g)}">${esc(isOG(g)?(g.slice(OGP.length).replace(/^[（(]/,'').replace(/[）)]$/,'')||g):g)}${pr?`<span class="tab-prog${pr.done===pr.total?' full':''}">${pr.done===pr.total?'✓':pr.done+'/'+pr.total}</span>`:''}</button>`;}).join('');
-document.querySelectorAll('#sideSeg button').forEach(b=>{b.onclick=()=>{currentSide=b.dataset.side;currentGenre='すべて';currentSubgenre='すべて';renderTabs();renderSubtabs();renderList();syncFilterSheet();};}););});
+document.querySelectorAll('#sideSeg button').forEach(b=>{b.onclick=()=>{currentSide=b.dataset.side;currentGenre='すべて';currentSubgenre='すべて';renderTabs();renderSubtabs();renderList();syncFilterSheet();};});
 if(currentSubgenre==='すべて'){w.style.display='none';}else{w.style.display='block';hd.textContent='';hd.style.display='none';t.innerHTML=['すべて'].concat(ks).map(k=>'<button class="kindtab'+(currentKind===k?' active':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>').join('');t.querySelectorAll('.kindtab').forEach(b=>b.onclick=()=>{currentKind=b.dataset.k;renderKind();renderList();});}
 const ksel=document.getElementById('kindSel');
 const opts=['<option value="すべて">ジャンル</option>','<option value="__none">未設定</option>'].concat(ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>'));
