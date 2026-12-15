@@ -1685,7 +1685,7 @@ data=[...data].sort((a,b)=>(o[a.exchange]??9)-(o[b.exchange]??9));
 }
 {const gp=document.getElementById('gapSel').value;if(gp==='recent'){const rm=recentMap();data=data.filter(it=>rm[it.id]).sort((a,b)=>rm[b.id]-rm[a.id]);}}
 const _sr=new Map();
-if(sortOrder==='series'&&!selectMode&&!reorderMode){
+if(sortOrder==='series'&&!selectMode){const _mo=manualOrder();if(_mo){const _ix=new Map(_mo.map((id,i)=>[String(id),i]));data=[...data].sort((a,b)=>(_ix.has(String(a.id))?_ix.get(String(a.id)):1e9)-(_ix.has(String(b.id))?_ix.get(String(b.id)):1e9));}
 const by=new Map();data.forEach((it,i)=>{const _ms=parseMeta(it).sr;const k=_ms?('sr:'+_ms):seriesKey(it.title);const key=_ms?k:(k.length>=2?k:'^@'+it.id);if(!by.has(key))by.set(key,{i,items:[]});by.get(key).items.push(it);});
 const out=[];[...by.entries()].forEach(([k,g])=>{if(g.items.length>=2){const label=(parseMeta(g.items[0]).sr)||commonPrefix(g.items.map(x=>String(x.title)))||g.items[0].title;g.items.forEach((it,j)=>_sr.set(it.id,{k,first:j===0,n:g.items.length,label}));}g.items.forEach(it=>out.push(it));});
 data=out;
@@ -1697,7 +1697,7 @@ updateProgressLine(data);
 window._shown=data;if(!data.length){list.innerHTML='<div class="empty"><div class="empty-icon"></div><div style="font-size:14px">該当する動画がありません</div></div>';return;}
 let _tl='';list.innerHTML=data.map((item,idx)=>{
 let hd='';const _g=_sr.get(item.id);if(_g&&_g.first)hd='<div class="sr-h" data-sr="'+esc(_g.k)+'"><span>'+esc(_g.label)+'</span><span class="sr-n">'+_g.n+'件 '+(_srOpen.has(_g.k)?'－':'＋')+'</span></div>';if(sortOrder==='timeline'){const g=gd(item),m=/^(\d{4})\D+(\d{1,2})/.exec(g);const tk=m?m[1]+'年'+Number(m[2])+'月':'日付なし';if(tk!==_tl){_tl=tk;hd='<div class="tl-h">'+tk+'</div>';}}
-return hd+`<div class="card${selectMode&&selected.has(item.id)?' sel':''}${isAdmin&&checkedSet.has(item.id)?' checked':''}${_g?' sr-in':''}"${_g?` data-srk="${esc(_g.k)}"${_srOpen.has(_g.k)?'':' style="display:none"'}`:''} data-detail="${item.id}"><div class="card-main">${selectMode?`<div class="sel-box">✓</div>`:''}<div class="card-info">
+return hd+`<div class="card${selectMode&&selected.has(item.id)?' sel':''}${isAdmin&&checkedSet.has(item.id)?' checked':''}${_g?' sr-in':''}"${_g?` data-srk="${esc(_g.k)}"${(_srOpen.has(_g.k)||reorderMode)?'':' style="display:none"'}`:''} data-detail="${item.id}"><div class="card-main">${selectMode?`<div class="sel-box">✓</div>`:''}<div class="card-info">
 <div class="card-title">${isNew(item)?'<span class="new-badge">NEW</span>':''}${esc(item.title)}</div>
 <div class="card-meta" style="margin-top:3px">
 ${(item.members||[]).filter(m=>isSixTONESMember(m)).map(m=>`<span class="tag ${memberClass(m)}" style="font-size:10px;padding:1px 7px;cursor:pointer" onclick="event.stopPropagation();crossSearch(this.dataset.m)" data-m="${esc(m)}" title="${esc(m)}で絞り込む">${esc(m)}</span>`).join('')}
@@ -2951,14 +2951,12 @@ function enterReorder(){
 if(!isAdmin)return;
 selectMode=false;selected.clear();updateBulkBar();
 reorderMode=true;
-sortOrder='default';
-const ss=document.getElementById('sortSelect');ss.value='default';ss.disabled=true;
+const ss=document.getElementById('sortSelect');ss.disabled=true;
 updateReorderBar();renderList();
 }
 function exitReorder(){
 reorderMode=false;
 document.getElementById('sortSelect').disabled=false;
-sortOrder='default';document.getElementById('sortSelect').value='default';
 updateReorderBar();renderList();
 }
 document.getElementById('reorderBtn').addEventListener('click',()=>{reorderMode?exitReorder():enterReorder();});
