@@ -1339,13 +1339,11 @@ function ogKinds(c){c=c||cfg;if(!c.subgenres)c.subgenres={};if(!Array.isArray(c.
 var currentKind='すべて',_kindFor='';
 function renderKind(){
 const w=document.getElementById('kindWrap'),t=document.getElementById('kindTabs'),hd=document.getElementById('kindHead');if(!w)return;
-if(_kindFor!==currentGenre+'|'+currentSubgenre){currentKind='すべて';_kindFor=currentGenre+'|'+currentSubgenre;}
-if(currentGenre==='すべて'||!isOG(currentGenre)){w.style.display='none';const k0=document.getElementById('kindSel');if(currentSide!=='og'){currentKind='すべて';if(k0)k0.style.display='none';return;}
-}
+if(currentSide!=='og'){w.style.display='none';currentKind='すべて';const k0=document.getElementById('kindSel');if(k0)k0.style.display='none';return;}
 const ks=ogKinds();
 const cnt={};(cachedVideos||[]).forEach(v=>{const gs=parseGenres(v.genres||v.genre||'');if(!gs.some(g=>g.genre===currentGenre&&(currentSubgenre==='すべて'||g.subgenre===currentSubgenre)))return;const seen={};gs.forEach(g=>{if(g.genre===OGK&&!seen[g.subgenre]){seen[g.subgenre]=1;cnt[g.subgenre]=(cnt[g.subgenre]||0)+1;}});});
 w.style.display='none';
-if(currentSubgenre==='すべて'){w.style.display='none';}else{w.style.display='block';hd.textContent='';hd.style.display='none';t.innerHTML=['すべて'].concat(ks).map(k=>'<button class="kindtab'+(currentKind===k?' active':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>').join('');t.querySelectorAll('.kindtab').forEach(b=>b.onclick=()=>{currentKind=b.dataset.k;renderKind();renderList();});}
+{w.style.display='block';hd.textContent='';hd.style.display='none';t.innerHTML=['すべて'].concat(ks).map(k=>'<button class="kindtab'+(currentKind===k?' active':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>').join('');t.querySelectorAll('.kindtab').forEach(b=>b.onclick=()=>{currentKind=b.dataset.k;renderKind();renderList();});}
 const ksel=document.getElementById('kindSel');
 const opts=['<option value="すべて">ジャンル</option>','<option value="__none">未設定</option>'].concat(ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>'));
 if(isAdmin)opts.push('<option value="__assign">＋ 種別を付ける</option><option value="__add">＋ 種別を追加</option><option value="__del">－ 種別を削除</option>');
