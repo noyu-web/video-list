@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>所持リスト アンケート</title>
+<style>
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;background:#fff5f9;color:#555}
+.wrap{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+h1{color:#d65c8a;font-size:22px;text-align:center}
+p{font-size:14px;line-height:1.7;text-align:center}
+.card{background:#fff;border:2px solid #ffd6e7;border-radius:18px;padding:18px;margin:16px 0}
+label.opt{display:block;border:2px solid #ffd6e7;border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;font-weight:700;color:#c94f7e}
+label.opt:has(input:checked){background:#ffeef5;border-color:#f28bb4}
+label.opt a{font-weight:400;font-size:13px;color:#888;margin-left:8px}
+textarea{width:100%;box-sizing:border-box;min-height:130px;border:2px solid #ffd6e7;border-radius:14px;padding:12px;font:inherit;font-size:15px}
+button{width:100%;background:#f28bb4;color:#fff;border:none;border-radius:999px;padding:15px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.5}
+#msg{text-align:center;font-weight:700;color:#d65c8a;min-height:24px}
+.small{font-size:12px;color:#999}
+</style></head><body><div class="wrap">
+<h1>所持リスト アンケート</h1>
+<p>匿名です。名前は聞きません。<br>見やすいと思う所持リストを教えてください。</p>
+<div class="card">
+<label class="opt"><input type="radio" name="choice" value="所持リスト①"> 所持リスト① <a href="https://noyu-web.github.io/video-list/" target="_blank" rel="noopener">開いてみる</a></label>
+<label class="opt"><input type="radio" name="choice" value="所持リスト②（newlist）"> 所持リスト②（newlist） <a href="https://noyu-web.github.io/video-list/newlist/" target="_blank" rel="noopener">開いてみる</a></label>
+<label class="opt"><input type="radio" name="choice" value="所持リスト③（newlist2）"> 所持リスト③（newlist2） <a href="https://noyu-web.github.io/video-list/newlist2/" target="_blank" rel="noopener">開いてみる</a></label>
+<label class="opt"><input type="radio" name="choice" value="どれも同じくらい"> どれも同じくらい</label>
+</div>
+<div class="card">
+<p style="text-align:left;margin-top:0"><b>理由・感想・要望など、なんでもどうぞ</b></p>
+<textarea id="text" maxlength="2000" placeholder="自由に書いてください（空欄でも送れます）"></textarea>
+</div>
+<button id="send">匿名で送る</button>
+<p id="msg"></p>
+<p class="small">送信内容は管理者だけが見ます。</p>
+</div>
+<script>
+const GAS='https://script.google.com/macros/s/AKfycbxjLSyDyNKZXg7O45aK9nzq--Msdy-i-u7aXqqsfJlpxvV6Lj3NXCI4FwDLT_4aj8A8/exec';
+document.getElementById('send').onclick=()=>{
+ const c=document.querySelector('input[name=choice]:checked');
+ const msg=document.getElementById('msg');
+ if(!c){msg.textContent='どれか選んでね';return;}
+ const btn=document.getElementById('send');btn.disabled=true;msg.textContent='送信中…';
+ const cb='cb'+Date.now();
+ window[cb]=r=>{msg.textContent=r&&r.ok?'ありがとう！送れたよ':'送れなかったみたい。もう一度試してね';btn.disabled=false;delete window[cb];};
+ const s=document.createElement('script');
+ s.src=GAS+'?action=surveySubmit&callback='+cb+'&choice='+encodeURIComponent(c.value)+'&text='+encodeURIComponent(document.getElementById('text').value);
+ s.onerror=()=>{msg.textContent='送れなかったみたい。もう一度試してね';btn.disabled=false;};
+ document.body.appendChild(s);
+};
+</script></body></html>
