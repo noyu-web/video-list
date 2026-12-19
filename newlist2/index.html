@@ -1429,6 +1429,7 @@ sel.value=memberFilter||'';
 sel.onchange=()=>{memberFilter=sel.value;renderList();};}
 function buildMemberSel(){refreshMemberSel();}
 function matchItem0(item){
+if(currentSide==='st'){const gs0=parseGenres(item.genres||item.genre||'');const ms0=item.members||[];const hasST=ms0.some(m=>SIXTONES_MEMBERS.includes(m));if(gs0.some(g=>isOG(g.genre))&&!hasST)return false;}
 if(!memberFilterHit(item))return false;
 if(currentGenre==='すべて'&&currentSide==='og'&&currentKind!=='すべて'){const g0=parseGenres(item.genres||item.genre||'');if(currentKind==='__none'?g0.some(g=>g.genre===OGK):!g0.some(g=>g.genre===OGK&&g.subgenre===currentKind))return false;}
 if(currentSide==='og'&&currentKind!=='すべて'&&currentSubKind!=='すべて'){const g0=parseGenres(item.genres||item.genre||'');const kg=KIND_GENRE[currentKind];if(kg&&!g0.some(g=>g.genre===kg&&g.subgenre===currentSubKind))return false;}
