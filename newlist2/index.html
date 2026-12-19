@@ -1515,9 +1515,9 @@ F.years.forEach(y=>yearSet.add(y));
 const years=[...yearSet].sort();
 const groupOne=g=>{
 const names=(cfg.otherMembers&&cfg.otherMembers[g])||[];
-if(!names.length&&!isAdmin)return'';
+
 const open=openG.has(g)||names.some(n=>F.members.has(n));
-const chips=names.map(n=>isAdmin
+const chips=chipHTML('members',g)+names.map(n=>isAdmin
 ?`<span class="om-wrap">${chipHTML('members',n)}<button type="button" class="om-del" data-od="${esc(g)}" data-on="${esc(n)}">✕</button></span>`
 :chipHTML('members',n)).join('');
 const add=isAdmin?`<div class="om-add"><input class="form-input om-in" data-og="${esc(g)}" placeholder="名前を追加"><button type="button" class="btn btn-primary om-btn" data-oa="${esc(g)}">追加</button></div>`:'';
