@@ -469,11 +469,11 @@ body.kana-on #cardList{padding-right:28px}
 <option value="date_old">公演日（古い順）</option>
 <option value="exchange">交換可優先</option>
 <option value="timeline">収録日タイムライン</option>
-<option value="series" selected>シリーズでまとめる</option>
 <option value="tracks_many">収録内容の多い順</option>
 <option value="size_big" id="sortSizeOpt">容量の大きい順</option>
 </select>
 <select id="gapSel"><option value="">未入力</option><option value="date">日付なし</option><option value="mem">出演者なし</option><option value="track">収録内容なし</option><option value="file">ファイル情報なし</option><option value="recent">最近編集した動画</option></select>
+<select id="memberSel" title="メンバー" style="display:none"><option value="">メンバー</option></select>
 <button type="button" class="fav-only" id="favOnlyBtn"><svg class="hs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>お気に入り</button>
 </div>
 
@@ -1018,7 +1018,7 @@ if(!(d&&d.error==='unauthorized'))failMsg('設定の保存');
 });
 }
 let qMode='or';
-let currentDecade='すべて';let isAdmin=false,token='',currentGenre='すべて',currentSide='st',currentSubgenre='すべて',editingId=null,cachedVideos=null,cbIdx=0,sortOrder='series';
+let currentDecade='すべて';let memberFilter='';let isAdmin=false,token='',currentGenre='すべて',currentSide='st',currentSubgenre='すべて',editingId=null,cachedVideos=null,cbIdx=0,sortOrder='default';
 const F={q:'',genres:new Set(),members:new Set(),years:new Set(),ex:new Set(),fresh:new Set(),gaps:new Set(),chk:new Set(),fav:new Set()};
 const CHECK_LIST='1';
 const checkedSet=new Set();let checksLoaded=false;
@@ -1063,7 +1063,7 @@ const o=JSON.parse(decodeURIComponent(m[1]));
 if(o.a)qMode='and';
 if(typeof o.t==='string'&&loadConfig().genres.includes(o.t))currentGenre=o.t;
 if(typeof o.u==='string'&&currentGenre!=='すべて')currentSubgenre=o.u;
-if(['default','date_new','date_old','reg_new','reg_old','title','exchange','timeline','series','tracks_many','size_big'].includes(o.o)){sortOrder=o.o;document.getElementById('sortSelect').value=o.o;}
+if(['default','date_new','date_old','reg_new','reg_old','title','exchange','timeline','tracks_many','size_big'].includes(o.o)){sortOrder=o.o;document.getElementById('sortSelect').value=o.o;}
 if(typeof o.q==='string')F.q=o.q;
 [['g','genres'],['m','members'],['y','years'],['e','ex'],['n','fresh'],['k','gaps'],['c','chk']].forEach(([a,k])=>{if(Array.isArray(o[a]))o[a].forEach(v=>{if(typeof v==='string')F[k].add(v);});});
 }catch{}
@@ -1402,7 +1402,20 @@ let grps;if(genre&&sub&&sub!=='すべて')grps=[sub];else if(genre)grps=((c.subg
 if(genre&&!isOG(genre))return false;if(!grps.length)grps=Object.keys(c.otherMembers||{});
 return grps.some(g=>((c.otherMembers&&c.otherMembers[g])||[]).some(n=>ms.includes(nz(n))));}catch{return false;}}
 function matchItem(item){try{return matchItem0(item);}catch(e){return false;}}
+function memberFilterHit(item){if(!memberFilter)return true;const ms=[].concat(item.members||[]);try{parseTracks(item).forEach(t=>{if(t&&Array.isArray(t.members))t.members.forEach(m=>{if(!ms.includes(m))ms.push(m);});});}catch{}
+if(memberFilter.startsWith('m:'))return ms.includes(memberFilter.slice(2));
+const g=memberFilter.slice(2);const gs=parseGenres(item.genres||item.genre||'');
+if(gs.some(x=>x.subgenre===g)||ms.includes(g))return true;
+const c=loadConfig();const names=(g==='SixTONES'?SIXTONES_MEMBERS:((c.otherMembers&&c.otherMembers[g])||[]));
+return names.some(n=>ms.includes(n));}
+function buildMemberSel(){const sel=document.getElementById('memberSel');if(!sel||sel.dataset.built)return;const c=loadConfig();const om=c.otherMembers||{};
+let h='<option value="">メンバー</option>';
+const grp=(g,names)=>{if(!names||!names.length)return;h+='<optgroup label="'+esc(g)+'"><option value="g:'+esc(g)+'">'+esc(g)+'（全員）</option>'+names.map(n=>'<option value="m:'+esc(n)+'">'+esc(n)+'</option>').join('')+'</optgroup>';};
+grp('SixTONES',SIXTONES_MEMBERS);
+Object.keys(om).forEach(g=>grp(g,om[g]));
+sel.innerHTML=h;sel.dataset.built='1';sel.onchange=()=>{memberFilter=sel.value;renderList();};}
 function matchItem0(item){
+if(!memberFilterHit(item))return false;
 if(currentGenre==='すべて'&&currentSide==='og'&&currentKind!=='すべて'){const g0=parseGenres(item.genres||item.genre||'');if(currentKind==='__none'?g0.some(g=>g.genre===OGK):!g0.some(g=>g.genre===OGK&&g.subgenre===currentKind))return false;}
 if(currentGenre==='すべて'){const gs=parseGenres(item.genres||item.genre||'');const og=gs.some(g=>isOG(g.genre))||memGrpHit(item,null,'すべて');const st=gs.some(g=>!isOG(g.genre)&&g.genre!==OGK);if(currentSide==='og'?!og:(og&&!st))return false;}
 if(currentGenre!=='すべて'){
@@ -1738,7 +1751,7 @@ const badge=document.getElementById('modeBadge');
 badge.textContent=isAdmin?'管理者モード':'閲覧モード';
 badge.className='mode-badge '+(isAdmin?'admin':'view');
 document.getElementById('loginBtn').classList.toggle('hidden',isAdmin);
-document.getElementById('settingsBtn').style.display=isAdmin?'':'none';document.getElementById('opsBtn').style.display=isAdmin?'':'none';
+document.getElementById('settingsBtn').style.display=isAdmin?'':'none';document.getElementById('opsBtn').style.display=isAdmin?'':'none';{const ms=document.getElementById('memberSel');if(ms){ms.style.display=isAdmin?'':'none';if(isAdmin)buildMemberSel();else{memberFilter='';ms.value='';}}}
 document.getElementById('adminToolbar').classList.toggle('hidden',!isAdmin);
 if(!isAdmin){checkedSet.clear();checksLoaded=false;try{localStorage.removeItem('checks_ls_'+CHECK_LIST);}catch{}selectMode=false;selected.clear();if(reorderMode){reorderMode=false;document.getElementById('sortSelect').disabled=false;}updateReorderBar();}
 updateBulkBar();
