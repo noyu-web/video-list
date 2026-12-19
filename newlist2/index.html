@@ -1354,7 +1354,7 @@ if(v==='__add'){ksel.value=currentKind;const n=(prompt('追加する種別名','
 if(v==='__del'){ksel.value=currentKind;const n=(prompt('削除する種別名\n'+ogKinds().join(' / '),'')||'').trim();const l=ogKinds();if(!n||!l.includes(n))return;if(!confirm('種別「'+n+'」を削除しますか？（動画からは外れません）'))return;cfg.subgenres[OGK]=l.filter(x=>x!==n);saveConfig(cfg);if(currentKind===n)currentKind='すべて';renderKind();renderList();return;}
 currentKind=v;renderList();};
 }
-function renderSubtabs(){try{renderKind();}catch(e){}return renderSubtabs0();}
+function renderSubtabs(){try{renderKind();refreshMemberSel();}catch(e){}return renderSubtabs0();}
 function renderSubtabs0(){
 cfg=loadConfig();
 const wrap=document.getElementById('subtabsWrap');
@@ -1408,12 +1408,18 @@ const g=memberFilter.slice(2);const gs=parseGenres(item.genres||item.genre||'');
 if(gs.some(x=>x.subgenre===g)||ms.includes(g))return true;
 const c=loadConfig();const names=(g==='SixTONES'?SIXTONES_MEMBERS:((c.otherMembers&&c.otherMembers[g])||[]));
 return names.some(n=>ms.includes(n));}
-function buildMemberSel(){const sel=document.getElementById('memberSel');if(!sel||sel.dataset.built)return;const c=loadConfig();const om=c.otherMembers||{};
-let h='<option value="">メンバー</option>';
-const grp=(g,names)=>{if(!names||!names.length)return;h+='<optgroup label="'+esc(g)+'"><option value="g:'+esc(g)+'">'+esc(g)+'（全員）</option>'+names.map(n=>'<option value="m:'+esc(n)+'">'+esc(n)+'</option>').join('')+'</optgroup>';};
-grp('SixTONES',SIXTONES_MEMBERS);
-Object.keys(om).forEach(g=>grp(g,om[g]));
-sel.innerHTML=h;sel.dataset.built='1';sel.onchange=()=>{memberFilter=sel.value;renderList();};}
+function refreshMemberSel(){const sel=document.getElementById('memberSel');if(!sel)return;const c=loadConfig();const om=c.otherMembers||{};
+let g=null,names=[];
+if(currentSide==='st'){g='SixTONES';names=SIXTONES_MEMBERS;}
+else if(currentSubgenre&&currentSubgenre!=='すべて'){g=currentSubgenre;names=om[g]||[g];}
+let h;
+if(!g){h='<option value="">メンバー</option>';memberFilter='';}
+else{h='<option value="">'+esc(g)+'（全員）</option>'+names.map(n=>'<option value="m:'+esc(n)+'">'+esc(n)+'</option>').join('');
+if(memberFilter&&!names.includes(memberFilter.slice(2)))memberFilter='';}
+if(sel.innerHTML!==h)sel.innerHTML=h;
+sel.value=memberFilter||'';
+sel.onchange=()=>{memberFilter=sel.value;renderList();};}
+function buildMemberSel(){refreshMemberSel();}
 function matchItem0(item){
 if(!memberFilterHit(item))return false;
 if(currentGenre==='すべて'&&currentSide==='og'&&currentKind!=='すべて'){const g0=parseGenres(item.genres||item.genre||'');if(currentKind==='__none'?g0.some(g=>g.genre===OGK):!g0.some(g=>g.genre===OGK&&g.subgenre===currentKind))return false;}
