@@ -1349,7 +1349,11 @@ return[...extra].filter(k=>used.has(k));}
 function renderKind(){
 const w=document.getElementById('kindWrap'),t=document.getElementById('kindTabs'),hd=document.getElementById('kindHead');if(!w)return;
 if(currentSide!=='og'){w.style.display='none';currentKind='すべて';const k0=document.getElementById('kindSel');if(k0)k0.style.display='none';return;}
-const ks=ogKinds().filter(k=>k!=='雑誌・その他');
+let ks=ogKinds().filter(k=>k!=='雑誌・その他');
+{const usedK=new Set();(cachedVideos||[]).forEach(v=>{const gs=parseGenres(v.genres||v.genre||'');
+if(currentGenre&&currentGenre!=='すべて'&&!gs.some(x=>x.genre===currentGenre&&(currentSubgenre==='すべて'||x.subgenre===currentSubgenre))&&!memGrpHit(v,currentGenre,currentSubgenre))return;
+gs.forEach(x=>{if(x.genre===OGK&&x.subgenre)usedK.add(x.subgenre);});});
+ks=ks.filter(k=>usedK.has(k));if(currentKind!=='すべて'&&!ks.includes(currentKind)){currentKind='すべて';currentSubKind='すべて';}}
 const cnt={};(cachedVideos||[]).forEach(v=>{const gs=parseGenres(v.genres||v.genre||'');if(!gs.some(g=>g.genre===currentGenre&&(currentSubgenre==='すべて'||g.subgenre===currentSubgenre)))return;const seen={};gs.forEach(g=>{if(g.genre===OGK&&!seen[g.subgenre]){seen[g.subgenre]=1;cnt[g.subgenre]=(cnt[g.subgenre]||0)+1;}});});
 w.style.display='none';
 {w.style.display='block';hd.textContent='';hd.style.display='none';t.innerHTML=['すべて'].concat(ks).map(k=>'<button class="kindtab'+(currentKind===k?' active':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>').join('');t.querySelectorAll('.kindtab').forEach(b=>b.onclick=()=>{currentKind=b.dataset.k;currentSubKind='すべて';renderKind();renderList();});
