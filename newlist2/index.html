@@ -1340,7 +1340,12 @@ var currentKind='すべて',_kindFor='';var currentSubKind='すべて';
 const KIND_GENRE={'配信':'配信関連','円盤':'円盤','テレビ':'テレビ番組','ドラマ・映画':'ドラマ・映画・舞台関連','ラジオ':'Radio','FC':'FC・FCweb'};
 function kindSubList(){const g=KIND_GENRE[currentKind];if(!g)return[];const c=loadConfig();const base=(c.subgenres&&c.subgenres[g])||[];const extra=new Set(base);
 (cachedVideos||[]).forEach(v=>{parseGenres(v.genres||v.genre||'').forEach(x=>{if(x.genre===g&&x.subgenre)extra.add(x.subgenre);});});
-return[...extra];}
+const used=new Set();
+(cachedVideos||[]).forEach(v=>{const gs=parseGenres(v.genres||v.genre||'');
+if(currentGenre&&currentGenre!=='すべて'&&!gs.some(x=>x.genre===currentGenre&&(currentSubgenre==='すべて'||x.subgenre===currentSubgenre))&&!memGrpHit(v,currentGenre,currentSubgenre))return;
+if(!gs.some(x=>x.genre===OGK&&x.subgenre===currentKind))return;
+gs.forEach(x=>{if(x.genre===g&&x.subgenre)used.add(x.subgenre);});});
+return[...extra].filter(k=>used.has(k));}
 function renderKind(){
 const w=document.getElementById('kindWrap'),t=document.getElementById('kindTabs'),hd=document.getElementById('kindHead');if(!w)return;
 if(currentSide!=='og'){w.style.display='none';currentKind='すべて';const k0=document.getElementById('kindSel');if(k0)k0.style.display='none';return;}
