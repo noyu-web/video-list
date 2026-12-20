@@ -1391,6 +1391,7 @@ if(genre&&!isOG(genre))return false;if(!grps.length)grps=Object.keys(c.otherMemb
 return grps.some(g=>((c.otherMembers&&c.otherMembers[g])||[]).some(n=>ms.includes(nz(n))));}catch{return false;}}
 function matchItem(item){try{return matchItem0(item);}catch(e){return false;}}
 function matchItem0(item){
+if(currentSide==='st'){const gs0=parseGenres(item.genres||item.genre||'');const ms0=item.members||[];const hasST=ms0.some(m=>SIXTONES_MEMBERS.includes(m));if(gs0.some(g=>isOG(g.genre))&&!hasST)return false;}
 if(currentGenre==='すべて'&&currentSide==='og'&&currentKind!=='すべて'){const g0=parseGenres(item.genres||item.genre||'');if(currentKind==='__none'?g0.some(g=>g.genre===OGK):!g0.some(g=>g.genre===OGK&&g.subgenre===currentKind))return false;}
 if(currentGenre==='すべて'){const gs=parseGenres(item.genres||item.genre||'');const og=gs.some(g=>isOG(g.genre))||memGrpHit(item,null,'すべて');const st=gs.some(g=>!isOG(g.genre)&&g.genre!==OGK);if(currentSide==='og'?!og:(og&&!st))return false;}
 if(currentGenre!=='すべて'){
