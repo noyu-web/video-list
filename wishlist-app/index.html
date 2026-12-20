@@ -701,8 +701,8 @@ function renderList(){
       ${selectMode?'<div class="sel-box">✓</div>':''}
       <div class="card-head"><div class="card-title ${it.status==='done'?'done':''}">${isNewW(it)?'<span class="new-badge">NEW</span>':''}${esc(it.title)}</div>${it.priority?`<span class="prio ${priorityClass(it.priority)}">${priorityLabel(it.priority)}</span>`:''}</div>
       ${it.date?`<div class="card-date">${esc(it.date)}</div>`:''}
-      <div class="card-meta">${it.status&&it.status!=='active'?`<span class="${statusTagClass(it.status)}">${statusLabel(it.status)}</span>`:''}${splitMembers(it.members).map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div>
       ${it.note?`<div class="card-note">${esc(it.note)}</div>`:''}
+      <div class="card-meta">${it.status&&it.status!=='active'?`<span class="${statusTagClass(it.status)}">${statusLabel(it.status)}</span>`:''}${splitMembers(it.members).map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div>
       ${isAdmin&&!selectMode?`<div class="card-actions"><button class="btn-sm" data-edit="${esc(it.id)}">編集</button>${it.status==='done'?`<button class="btn-sm" data-own="${esc(it.id)}">所持リストへ</button>`:''}</div>`:''}
     </div>`).join('');
   list.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openEditModal(b.dataset.edit)));
