@@ -220,24 +220,24 @@ header{border-bottom:2px solid var(--pink-light);padding:10px 16px;}
 <body>
 
 <header>
-  <div class="header-left"><button class="login-btn" id="loginBtn">ログイン</button></div>
-  <div class="header-title">求めリスト</div>
+  <div class="header-left"><button class="login-btn hidden" id="loginBtn" style="display:none">ログイン</button></div>
+  <div class="header-title"></div>
   <div class="header-right">
-    <button class="mode-badge hidden" id="modeBadge">管理者モード</button>
+    <button class="mode-badge hidden" id="modeBadge" style="display:none">管理者モード</button>
     <button class="search-btn" id="searchBtn">検索<span class="fb" id="filterBadge">0</span></button>
   </div>
 </header>
 <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
 
 <div class="page">
-  <div class="admin-bar hidden" id="adminBar"><button id="selectBtn">選択</button> <button id="tabEditBtn">タブの編集</button></div>
+  <div class="admin-bar hidden" id="adminBar" style="display:none!important"><button id="selectBtn">選択</button> <button id="tabEditBtn">タブの編集</button></div>
   <div class="active-bar" id="activeBar"></div>
   <div id="memoBox" style="margin:0 0 10px"><div style="font-size:11px;color:#b8486f;margin-bottom:4px">メモ</div><textarea id="memoText" rows="3" placeholder="メモ" style="width:100%;box-sizing:border-box;border:1px solid #efb7cb;border-radius:10px;background:#fff;color:#6b7280;font-size:13px;line-height:1.6;padding:8px 10px;resize:vertical;font-family:inherit"></textarea><div style="text-align:right;margin-top:6px"><button type="button" id="memoSave" style="background:#ec8fae;color:#fff;border:none;border-radius:999px;padding:7px 18px;font-size:12px;font-family:inherit;cursor:pointer">メモを保存</button></div></div>
   <div class="list-count" id="listCount"></div>
   <div id="cardList"></div>
 </div>
 
-<button class="fab hidden" id="addBtn">＋</button>
+<button class="fab hidden" id="addBtn" style="display:none!important">＋</button>
 
 <!-- 検索・絞り込み -->
 <div class="modal-overlay hidden" id="filterModal">
@@ -1200,7 +1200,10 @@ function here(){var p=location.pathname.replace(/index\.html$/,'');if(p.slice(-1
 var bg=document.getElementById('cmBg');
 function open(){
 var p=here(),a=adm();
-document.getElementById('cmList').innerHTML=L.filter(function(x){return !x[3]||a;}).map(function(x){var c=p===x[2];return '<a class="cm-link'+(c?' cur':'')+'" href="'+x[1]+'"><span>'+x[0]+'</span><span>'+(c?'表示中':'›')+'</span></a>';}).join('');
+var admItems=a?[['＋追加','addBtn'],['選択','selectBtn'],['タブの編集','tabEditBtn'],['ログアウト','modeBadge']]:[['ログイン','loginBtn']];
+document.getElementById('cmList').innerHTML=L.filter(function(x){return !x[3]||a;}).map(function(x){var c=p===x[2];return '<a class="cm-link'+(c?' cur':'')+'" href="'+x[1]+'"><span>'+x[0]+'</span><span>'+(c?'表示中':'›')+'</span></a>';}).join('')
++admItems.map(function(x){return '<a class="cm-link" href="#" data-act="'+x[1]+'"><span>'+x[0]+'</span><span>›</span></a>';}).join('');
+document.querySelectorAll('#cmList [data-act]').forEach(function(el){el.addEventListener('click',function(e){e.preventDefault();close();var b=document.getElementById(el.dataset.act);if(b)b.click();});});
 bg.classList.add('on');
 }
 function close(){bg.classList.remove('on');}
