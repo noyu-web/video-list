@@ -470,7 +470,7 @@ body.kana-on #cardList{padding-right:28px}
 <option value="exchange">交換可優先</option>
 <option value="timeline">収録日タイムライン</option>
 <option value="tracks_many">収録内容の多い順</option>
-<option value="size_big" id="sortSizeOpt">容量の大きい順</option>
+<option value="size_big" id="sortSizeOpt">容量の大きい順</option><option value="edit_new" id="sortEditOpt">編集した順（新しい順）</option>
 </select>
 <select id="gapSel"><option value="">未入力</option><option value="date">日付なし</option><option value="mem">出演者なし</option><option value="track">収録内容なし</option><option value="file">ファイル情報なし</option><option value="recent">最近編集した動画</option></select>
 <select id="memberSel" title="メンバー" style="flex:0 0 30%!important;font-size:12px!important"><option value="">メンバー</option></select>
@@ -1063,7 +1063,7 @@ const o=JSON.parse(decodeURIComponent(m[1]));
 if(o.a)qMode='and';
 if(typeof o.t==='string'&&loadConfig().genres.includes(o.t))currentGenre=o.t;
 if(typeof o.u==='string'&&currentGenre!=='すべて')currentSubgenre=o.u;
-if(['default','date_new','date_old','reg_new','reg_old','title','exchange','timeline','tracks_many','size_big'].includes(o.o)){sortOrder=o.o;document.getElementById('sortSelect').value=o.o;}
+if(['default','date_new','date_old','reg_new','reg_old','title','exchange','timeline','tracks_many','size_big','edit_new'].includes(o.o)){sortOrder=o.o;document.getElementById('sortSelect').value=o.o;}
 if(typeof o.q==='string')F.q=o.q;
 [['g','genres'],['m','members'],['y','years'],['e','ex'],['n','fresh'],['k','gaps'],['c','chk']].forEach(([a,k])=>{if(Array.isArray(o[a]))o[a].forEach(v=>{if(typeof v==='string')F[k].add(v);});});
 }catch{}
@@ -1715,6 +1715,8 @@ data=[...data].sort((a,b)=>tn.get(b.id)-tn.get(a.id));
 }else if(sortOrder==='size_big'){
 const bs=new Map();data.forEach(it=>bs.set(it.id,itemBytes(it)));
 data=[...data].sort((a,b)=>bs.get(b.id)-bs.get(a.id));
+}else if(sortOrder==='edit_new'){
+const em=new Map();data.forEach(it=>em.set(it.id,Number(parseMeta(it).ed)||0));data=[...data].sort((a,b)=>em.get(b.id)-em.get(a.id));
 }else if(sortOrder==='exchange'){
 const o={ok:0,partial:1,consult:2,ng:3};
 data=[...data].sort((a,b)=>(o[a.exchange]??9)-(o[b.exchange]??9));
@@ -1726,7 +1728,7 @@ const by=new Map();data.forEach((it,i)=>{const _ms=parseMeta(it).sr;const k=_ms?
 const out=[];[...by.entries()].forEach(([k,g])=>{if(g.items.length>=2){const label=(parseMeta(g.items[0]).sr)||commonPrefix(g.items.map(x=>String(x.title)))||g.items[0].title;g.items.forEach((it,j)=>_sr.set(it.id,{k,first:j===0,n:g.items.length,label}));}g.items.forEach(it=>out.push(it));});
 data=out;window._srGroups=new Map([...by.entries()].filter(([k,g])=>g.items.length>=2).map(([k,g])=>[k,g.items.map(x=>x.id)]));
 }
-{if(!window._sizeOpt)window._sizeOpt=document.getElementById('sortSizeOpt');const so=window._sizeOpt;if(so){if(!isAdmin&&so.parentNode){const sel=so.parentNode;if(sel.value==='size_big'){sel.value='default';sortOrder='default';}sel.removeChild(so);}else if(isAdmin&&!so.parentNode){const sel=document.getElementById('sortSelect');if(sel)sel.appendChild(so);}}}
+{if(!window._sizeOpt)window._sizeOpt=document.getElementById('sortSizeOpt');const so=window._sizeOpt;if(so){if(!isAdmin&&so.parentNode){const sel=so.parentNode;if(sel.value==='size_big'){sel.value='default';sortOrder='default';}sel.removeChild(so);}else if(isAdmin&&!so.parentNode){const sel=document.getElementById('sortSelect');if(sel)sel.appendChild(so);}}{if(!window._editOpt)window._editOpt=document.getElementById('sortEditOpt');const eo=window._editOpt;if(eo){if(!isAdmin&&eo.parentNode){const sel=eo.parentNode;if(sel.value==='edit_new'){sel.value='default';sortOrder='default';}sel.removeChild(eo);}else if(isAdmin&&!eo.parentNode){const sel=document.getElementById('sortSelect');if(sel)sel.appendChild(eo);}}}}
 lastShown=data.map(d=>d.id);
 updateProgressLine(data);
 {let _n=0;data.forEach(it=>{try{_n+=parseTracks(it).length;}catch{}});document.getElementById('listCount').textContent=_fresh?(data.length+' 件'+(_n?'（収録内容 '+_n+' 行）':'')):'読み込み中…';}
@@ -2768,7 +2770,7 @@ let _sdel=[];
 raw.forEach((x,i)=>{const inf=gi[i]||{};const e=mp.get(x.date);if(!e){const n={s:{date:x.date,times:x.times.slice()},i:inf};mp.set(x.date,n);arr.push(n);}else{x.times.forEach(t=>{if(!e.s.times.includes(t))e.s.times.push(t);});if(!Object.keys(e.i).length)e.i=inf;}});
 schedules=arr.map(z=>z.s);schInfo=arr.map(z=>z.i);}
 const metaObj={};
-{const om=parseMeta(editingId?(cachedVideos||[]).find(x=>x.id===editingId):null);if(_trackFiles.some(o=>Object.keys(o).length))metaObj.tr=_trackFiles;else if(!tracks.length&&Array.isArray(om.tr)&&om.tr.some(o=>o&&Object.keys(o).some(k=>k==='more'?(o.more||[]).length:o[k])))metaObj.tr=om.tr;if(schInfo.some(o=>Object.keys(o).length))metaObj.sch=schInfo;if(_sdel.length)metaObj.sdel=_sdel;{const _ea=document.getElementById('editAlias');const _av=_ea?_ea.value.trim():'';if(_av)metaObj.al=_av;}{const _es=document.getElementById('editSeries');const _sv=_es?_es.value.trim():'';if(_sv)metaObj.sr=_sv;}}
+{const om=parseMeta(editingId?(cachedVideos||[]).find(x=>x.id===editingId):null);metaObj.ed=Date.now();if(_trackFiles.some(o=>Object.keys(o).length))metaObj.tr=_trackFiles;else if(!tracks.length&&Array.isArray(om.tr)&&om.tr.some(o=>o&&Object.keys(o).some(k=>k==='more'?(o.more||[]).length:o[k])))metaObj.tr=om.tr;if(schInfo.some(o=>Object.keys(o).length))metaObj.sch=schInfo;if(_sdel.length)metaObj.sdel=_sdel;{const _ea=document.getElementById('editAlias');const _av=_ea?_ea.value.trim():'';if(_av)metaObj.al=_av;}{const _es=document.getElementById('editSeries');const _sv=_es?_es.value.trim():'';if(_sv)metaObj.sr=_sv;}}
 const video={id:editingId||Date.now().toString(),title,exchange,note,members,genres:JSON.stringify(genres),dates:JSON.stringify(schedules),tracks:JSON.stringify(tracks),meta:Object.keys(metaObj).length?JSON.stringify(metaObj):''};
 document.getElementById('editModal').classList.add('hidden');
 {const _isNew=!editingId;const _l=Array.isArray(cachedVideos)?cachedVideos:[];
