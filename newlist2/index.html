@@ -4200,7 +4200,7 @@ function h(t){var d=document.createElement('div');d.className='cm-sec2';d.textCo
 var a=l.querySelector('a.cm-link');if(a)l.insertBefore(h('ページ'),a);
 var sec=l.querySelector('.cm-sec');var f=null;var k=l.children;for(var i=0;i<k.length;i++){if(k[i].classList.contains('cm-act')){f=k[i];break;}if(k[i].classList.contains('cm-sec'))break;}
 if(f){var hd=h('機能');l.insertBefore(hd,f);var fb=document.getElementById('favOnlyBtn');if(fb){var d=document.createElement('div');d.className='cm-link cm-act';d.id='cmFav';var on=false;try{on=F.fav.has('yes');}catch(e){}d.innerHTML='<span>お気に入り</span><span>'+(on?'表示中':'›')+'</span>';d.addEventListener('click',function(){var bg=document.getElementById('cmBg');if(bg)bg.classList.remove('on');setTimeout(function(){fb.click();},60);});l.insertBefore(d,f);}}
-var ph=l.querySelector('.cm-sec2'),as=[].slice.call(l.querySelectorAll(':scope>a.cm-link')),sc=l.querySelector('.cm-sec');var mv=[];if(ph)mv.push(ph);as.forEach(function(x){mv.push(x);});mv.forEach(function(x){if(sc)l.insertBefore(x,sc);else l.appendChild(x);});var lg=document.getElementById('cmLogin');if(lg)l.appendChild(lg);
+var ph=l.querySelector('.cm-sec2'),as=[].slice.call(l.querySelectorAll(':scope>a.cm-link')),sc=l.querySelector('.cm-sec');var mv=[];if(ph)mv.push(ph);as.forEach(function(x){mv.push(x);});mv.forEach(function(x){if(sc)l.insertBefore(x,sc);else l.appendChild(x);});var lg=document.getElementById('cmLogin');if(lg){l.appendChild(h('その他'));l.appendChild(lg);}
 },200);},true);
 </script>
 <script>
