@@ -216,7 +216,21 @@ header{border-bottom:2px solid var(--pink-light);padding:10px 16px;}
 
 
 <style>html,body,button,input,select,textarea{font-family:'Kiwi Maru','Hiragino Maru Gothic ProN','Kosugi Maru','Hiragino Sans',sans-serif!important}</style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@300;400;500&display=swap" rel="stylesheet"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@300;400;500&display=swap" rel="stylesheet"><style>
+/* 見やすさ改善 2026-12-29 */
+#memoBox{margin:0 0 4px!important}
+#memoText{rows:2}
+.card{padding:12px 2px!important}
+.card-note{color:#5f545c!important;line-height:1.55!important;margin-top:5px!important}
+.card-meta{margin-top:6px!important}
+.tag{background:#fbe3ee!important;color:#a83a63!important;padding:3px 9px!important}
+.prio{padding:2px 7px!important;font-size:11px!important}
+.card-actions{margin-top:4px!important}
+.btn-sm{padding:3px 12px!important;font-size:11px!important}
+.list-count{font-size:13px!important;color:#b8486f!important;font-weight:700;padding:8px 0 4px!important}
+.tabs-wrap{-webkit-mask-image:linear-gradient(to right,#000 92%,transparent);mask-image:linear-gradient(to right,#000 92%,transparent)}
+</style>
+</head>
 <body>
 
 <header>
@@ -232,7 +246,7 @@ header{border-bottom:2px solid var(--pink-light);padding:10px 16px;}
 <div class="page">
   <div class="admin-bar hidden" id="adminBar" style="display:none!important"><button id="selectBtn">選択</button> <button id="tabEditBtn">タブの編集</button></div>
   <div class="active-bar" id="activeBar"></div>
-  <div id="memoBox" style="margin:0 0 10px"><div style="font-size:11px;color:#b8486f;margin-bottom:4px">メモ</div><textarea id="memoText" rows="3" placeholder="メモ" style="width:100%;box-sizing:border-box;border:1px solid #efb7cb;border-radius:10px;background:#fff;color:#6b7280;font-size:13px;line-height:1.6;padding:8px 10px;resize:vertical;font-family:inherit"></textarea><div style="text-align:right;margin-top:6px"><button type="button" id="memoSave" style="background:#ec8fae;color:#fff;border:none;border-radius:999px;padding:7px 18px;font-size:12px;font-family:inherit;cursor:pointer">メモを保存</button></div></div>
+  <div id="memoBox" style="margin:0 0 10px"><div style="font-size:11px;color:#b8486f;margin-bottom:4px">メモ</div><textarea id="memoText" rows="2" placeholder="メモ" style="width:100%;box-sizing:border-box;border:1px solid #efb7cb;border-radius:10px;background:#fff;color:#6b7280;font-size:13px;line-height:1.6;padding:8px 10px;resize:vertical;font-family:inherit"></textarea><div style="text-align:right;margin-top:6px"><button type="button" id="memoSave" style="background:#ec8fae;color:#fff;border:none;border-radius:999px;padding:7px 18px;font-size:12px;font-family:inherit;cursor:pointer">メモを保存</button></div></div>
   <div class="list-count" id="listCount"></div>
   <div id="cardList"></div>
 </div>
