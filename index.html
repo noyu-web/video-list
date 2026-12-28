@@ -705,7 +705,7 @@ body.kana-on #cardList{padding-right:28px}
 <div style="font-size:12px;color:var(--gray);margin-bottom:8px;line-height:1.6">1行に1つずつ貼り付けてください。「音源」「特典映像」などの見出しの行があると、その下の行は自動でその区分になります。</div>
 <textarea class="form-textarea" id="pasteText" style="min-height:140px" placeholder="例：&#10;音源&#10;1. こっから&#10;2. 雨&#10;特典映像&#10;3. こっから -Music Video-"></textarea>
 <div style="display:flex;gap:6px;margin-top:8px">
-<select class="form-select" id="pasteSection"><option value="">区分なし</option><option value="音源">音源</option><option value="映像">映像</option><option value="特典映像">特典映像</option></select>
+<select class="form-select" id="pasteSection"><option value="">区分なし</option><option value="音源">音源</option><option value="映像">映像</option><option value="特典映像">特典映像</option><option value="セットリスト">セットリスト</option></select>
 <select class="form-select" id="pasteDist"><option value="none">指定なし</option><option value="ok">交換可</option><option value="ng">交換不可</option></select>
 </div>
 <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:8px"><input type="checkbox" id="pasteStrip" checked> 行頭の番号（1. や 01 など）を取り除く</label>
@@ -1926,6 +1926,7 @@ const dist=typeof t==='string'?'none':t.dist||'none';
 const tdate=(typeof t==='string'?'':t.date||'')+(typeof t==='string'||!t.time?'':' '+t.time);
 const tmembers=typeof t==='string'?[]:(t.members||[]);
 const sec=typeof t==='string'?'':t.section||'';
+if(sec==='セットリスト')return;
 if(sec !== currentSec) { flushSec(); currentSec=sec; }
 const badge=dist&&dist!=='none'?`<span class="exchange-badge ${dist==='ok'?'exchange-ok':'exchange-ng'} trk-ex">${distLabel[dist]}</span>`:'';
 const dp=typeof t==='string'?'':(t.date||''),tp=typeof t==='string'?'':(t.time||'');
@@ -1940,14 +1941,26 @@ ${(()=>{const fo=(parseMeta(item).tr||[])[ti]||{};const one=o=>[o.label?'^A'+fmt
 </div>`);
 });
 flushSec();
+if(sectionsHtml){
 tracksDiv.innerHTML='<div style="font-size:13px;font-weight:700;color:#b8486f;margin:4px 0 8px">収録内容,詳細</div>'+
 `<div id="trkBox" style="background:#fffafc;border:1.5px solid #f3d3df;border-radius:12px;padding:2px 14px;margin-bottom:14px">${sectionsHtml}</div>`;
 document.getElementById('detailNote').before(tracksDiv);
 trkEnhance(tracksDiv);
+}else{tracksDiv.innerHTML='';}
 }else if(tracksDiv.parentNode){tracksDiv.innerHTML='';}
 const note=document.getElementById('detailNote');
 const noteVal=item.note&&item.note!=='[]'&&item.note.trim()?item.note:'';
 note.innerHTML=noteVal?`<div style="font-size:12px;font-weight:600;color:var(--gray);margin-bottom:4px">メモ</div><div style="font-size:13px;background:var(--gray-light);border-radius:8px;padding:8px 10px">${esc(noteVal)}</div>`:'';
+// セットリスト（区分「セットリスト」の行を一番下に開閉表示）
+const _slDiv=document.getElementById('detailSetlist')||document.createElement('div');_slDiv.id='detailSetlist';
+const _slRows=(tracks||[]).filter(t=>t&&typeof t!=='string'&&t.section==='セットリスト'&&String(t.title||'').trim());
+if(_slRows.length){let _n=0;const _items=_slRows.map(t=>{const _title=String(t.title||'').trim();const _isMC=/^MC/.test(_title);const _mem=(t.members||[]).map(m=>`<span class="tag ${memberClass(m)}" data-xs="${esc(m)}" style="font-size:10px;padding:1px 6px;cursor:pointer">${esc(m)}</span>`).join('');if(_isMC)return `<div style="display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px dashed #f8dbe7;font-size:13px;color:#8b7f85;flex-wrap:wrap"><span style="background:#ec8aaa;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;min-width:20px;text-align:center;box-sizing:border-box">MC</span><span>${esc(_title)}</span>${_mem}</div>`;_n++;return `<div style="display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px dashed #f8dbe7;font-size:14px;color:#4b5563;flex-wrap:wrap"><span style="color:#ec8aaa;font-weight:700;min-width:20px;text-align:right">${_n}</span><span>${esc(_title)}</span>${_mem}</div>`;}).join('');
+const _slHit=F.q&&fold(F.q).split(/[|｜\s]+/).filter(x=>x.length>=2).some(x=>_slRows.some(t=>fold(String(t.title||'')+' '+((t.members||[]).join(' '))).includes(x)));
+_slDiv.innerHTML=`<div style="margin-top:14px;border-top:1px solid #f0d9e3;padding-top:10px"><button type="button" id="setlistBtn" style="width:100%;background:#fff0f5;border:1px solid #f8dbe7;color:#b8486f;font-family:inherit;font-size:13px;font-weight:700;padding:9px;border-radius:10px;cursor:pointer">セットリスト ${_slHit?'▴':'▾'}</button><div id="setlistBody" style="display:${_slHit?'block':'none'};margin-top:8px">${_items}</div></div>`;
+note.after(_slDiv);
+const _sb=_slDiv.querySelector('#setlistBtn');_sb.addEventListener('click',()=>{const _b=_slDiv.querySelector('#setlistBody');const _open=_b.style.display==='none';_b.style.display=_open?'block':'none';_sb.textContent=_open?'セットリスト ▴':'セットリスト ▾';});
+}else{_slDiv.innerHTML='';if(_slDiv.parentNode)_slDiv.remove();}
+
 document.getElementById('detailModal').classList.remove('hidden');
 setTimeout(()=>{const h=document.querySelector('#trkBox .trk-hit');if(h)h.scrollIntoView({block:'center',behavior:'smooth'});},250);
 }
@@ -3485,7 +3498,7 @@ box.innerHTML=hit.length?`<div style="font-size:12px;font-weight:700;color:var(-
 });
 
 /* ===== 収録内容をまとめて貼り付け（管理者） ===== */
-const PASTE_SECS=['音源','映像','特典映像'];
+const PASTE_SECS=['音源','映像','特典映像','セットリスト'];
 function secList(){return[...PASTE_SECS];}
 document.addEventListener('change',e=>{const sel=e.target;if(!sel||!sel.classList||!sel.classList.contains('track-section')||sel.value!=='__new')return;
 const n=(prompt('区分の名前を入力','')||'').trim();
