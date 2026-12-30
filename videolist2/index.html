@@ -4218,7 +4218,7 @@ openDetailModal=function(it){_od3.apply(this,arguments);try{build(it);}catch(e){
 function build(it){
 var old=document.getElementById('trkMf');if(old)old.remove();{var _b0=document.getElementById('trkBox');if(_b0)_b0.classList.remove('trk-nomem');}
 var tr=[];try{tr=parseTracks(it);}catch(e){}
-if(tr.length<12)return;try{if(parseGenres(it.genres||it.genre||'').some(function(g){return /円盤/.test(g.genre||'');}))return;}catch(e){}
+if(tr.length<12)return;try{if(parseGenres(it.genres||it.genre||'').some(function(g){return /円盤|配信関連/.test(g.genre||'');}))return;}catch(e){}
 var cnt={};tr.forEach(function(t){(t.members||[]).forEach(function(m){cnt[m]=(cnt[m]||0)+1;});});
 var ms=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];});
 if(ms.length<2)return;
