@@ -925,6 +925,8 @@ body.kana-on #cardList{padding-right:28px}
 <div class="sec" data-sec="note"><button type="button" class="sec-h"><span class="sec-t">メモ</span><span class="sec-s"></span><span class="sec-c"></span></button><div class="sec-b">
 <div class="form-group">
 <textarea class="form-textarea" id="editNote" placeholder="任意"></textarea>
+<div style="font-size:12px;font-weight:700;color:#b8486f;margin:10px 0 4px">管理人メモ（管理人のみ・リンク貼る用）</div><textarea class="form-textarea" id="editAdminNote" placeholder="リンクなど（閲覧者には見えません）"></textarea>
+<div style="font-size:12px;font-weight:700;color:#b8486f;margin:10px 0 4px">管理人メモ（管理人のみ・リンク貼る用）</div><textarea class="form-textarea" id="editAdminNote" placeholder="リンクなど（閲覧者には見えません）"></textarea>
 </div>
 </div></div>
 
@@ -2000,7 +2002,7 @@ trkEnhance(tracksDiv);
 }else if(tracksDiv.parentNode){tracksDiv.innerHTML='';}
 const note=document.getElementById('detailNote');
 const noteVal=item.note&&item.note!=='[]'&&item.note.trim()?item.note:'';
-note.innerHTML=noteVal?`<div style="font-size:12px;font-weight:600;color:var(--gray);margin-bottom:4px">メモ</div><div style="font-size:13px;background:var(--gray-light);border-radius:8px;padding:8px 10px">${esc(noteVal)}</div>`:'';
+note.innerHTML=(isAdmin&&parseMeta(item).an?`<div style="font-size:12px;font-weight:600;color:#b8486f;margin-bottom:4px">管理人メモ</div><div style="font-size:13px;background:#fff0f5;border-radius:8px;padding:8px 10px;margin-bottom:10px;word-break:break-all;white-space:pre-wrap">${esc(parseMeta(item).an).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#b8486f">$1</a>')}</div>`:'')+(noteVal?`<div style="font-size:12px;font-weight:600;color:var(--gray);margin-bottom:4px">メモ</div><div style="font-size:13px;background:var(--gray-light);border-radius:8px;padding:8px 10px">${esc(noteVal)}</div>`:'');
 // セットリスト（区分「セットリスト」の行を一番下に開閉表示）
 const _slDiv=document.getElementById('detailSetlist')||document.createElement('div');_slDiv.id='detailSetlist';
 const _slRows=(tracks||[]).filter(t=>t&&typeof t!=='string'&&t.section==='セットリスト'&&String(t.title||'').trim());
@@ -2406,7 +2408,7 @@ document.getElementById('editModalTitle').innerHTML=(item?'動画を編集':'動
 document.getElementById('editTitle').value=item?item.title:'';{const _ea=document.getElementById('editAlias');if(_ea)_ea.value=item?(parseMeta(item).al||''):'';}{const _es=document.getElementById('editSeries');if(_es){_es.value=item?(parseMeta(item).sr||''):'';const _dl=document.getElementById('seriesSug');if(_dl){const _names=[...new Set((cachedVideos||[]).map(v=>parseMeta(v).sr).filter(Boolean))];_dl.innerHTML=_names.map(n=>'<option value="'+esc(n)+'">').join('');}}}
 {const st=new Set();data.forEach(v=>{if(v.title)st.add(v.title);try{parseTracks(v).forEach(t=>{const x=typeof t==='string'?t:(t&&t.title);if(x)st.add(x);});}catch{}});document.getElementById('titleSug').innerHTML=[...st].slice(0,2000).map(x=>'<option value="'+esc(x)+'">').join('');}
 document.getElementById('editExchange').value=item?item.exchange:'ok';
-document.getElementById('editNote').value=item?(item.note||''):'';
+document.getElementById('editNote').value=item?(item.note||''):'';{const _an=document.getElementById('editAdminNote');if(_an)_an.value=item?(parseMeta(item).an||''):'';}
 const sel=item?item.members:[];
 function renderMemberChips(initial){
 cfg=loadConfig();
@@ -2799,7 +2801,7 @@ let _sdel=[];
 raw.forEach((x,i)=>{const inf=gi[i]||{};const e=mp.get(x.date);if(!e){const n={s:{date:x.date,times:x.times.slice()},i:inf};mp.set(x.date,n);arr.push(n);}else{x.times.forEach(t=>{if(!e.s.times.includes(t))e.s.times.push(t);});if(!Object.keys(e.i).length)e.i=inf;}});
 schedules=arr.map(z=>z.s);schInfo=arr.map(z=>z.i);}
 const metaObj={};
-{const om=parseMeta(editingId?(cachedVideos||[]).find(x=>x.id===editingId):null);metaObj.ed=Date.now();if(_trackFiles.some(o=>Object.keys(o).length))metaObj.tr=_trackFiles;else if(!tracks.length&&Array.isArray(om.tr)&&om.tr.some(o=>o&&Object.keys(o).some(k=>k==='more'?(o.more||[]).length:o[k])))metaObj.tr=om.tr;if(schInfo.some(o=>Object.keys(o).length))metaObj.sch=schInfo;if(_sdel.length)metaObj.sdel=_sdel;{const _ea=document.getElementById('editAlias');const _av=_ea?_ea.value.trim():'';if(_av)metaObj.al=_av;}{const _es=document.getElementById('editSeries');const _sv=_es?_es.value.trim():'';if(_sv)metaObj.sr=_sv;}}
+{const om=parseMeta(editingId?(cachedVideos||[]).find(x=>x.id===editingId):null);metaObj.ed=Date.now();if(_trackFiles.some(o=>Object.keys(o).length))metaObj.tr=_trackFiles;else if(!tracks.length&&Array.isArray(om.tr)&&om.tr.some(o=>o&&Object.keys(o).some(k=>k==='more'?(o.more||[]).length:o[k])))metaObj.tr=om.tr;if(schInfo.some(o=>Object.keys(o).length))metaObj.sch=schInfo;if(_sdel.length)metaObj.sdel=_sdel;{const _ea=document.getElementById('editAlias');const _av=_ea?_ea.value.trim():'';if(_av)metaObj.al=_av;}{const _es=document.getElementById('editSeries');const _sv=_es?_es.value.trim():'';if(_sv)metaObj.sr=_sv;}{const _an=document.getElementById('editAdminNote');const _anv=_an?_an.value.trim():'';if(_anv)metaObj.an=_anv;}}
 const video={id:editingId||Date.now().toString(),title,exchange,note,members,genres:JSON.stringify(genres),dates:JSON.stringify(schedules),tracks:JSON.stringify(tracks),meta:Object.keys(metaObj).length?JSON.stringify(metaObj):''};
 document.getElementById('editModal').classList.add('hidden');
 {const _isNew=!editingId;const _l=Array.isArray(cachedVideos)?cachedVideos:[];
