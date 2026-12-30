@@ -4402,5 +4402,46 @@ pg.textContent=ok+'件を戻しました'+(ex?'／同じIDがすでにあり'+ex
 </script>
 
 
+<script>
+(function(){
+function trk(it){try{var a=JSON.parse(it.tracks||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
+function relOf(it){var p=[],h=[];trk(it).forEach(function(t){if(t&&t.section==='関連動画')p.push(t.title);if(t&&t.section==='関連動画（非表示）')h.push(t.title);});return{pin:p,hide:h};}
+function score(a,b){var s=0,why=[];var am=a.members||[],bm=b.members||[];var cm=am.filter(function(m){return bm.indexOf(m)>=0;});if(cm.length){s+=cm.length*3;why.push('同じ出演者');}
+try{var ag=parseGenres(a.genres||'').map(function(g){return g.genre+'/'+g.subgenre;});var bg=parseGenres(b.genres||'').map(function(g){return g.genre+'/'+g.subgenre;});if(ag.some(function(g){return bg.indexOf(g)>=0;})){s+=2;why.push('同じジャンル');}}catch(e){}
+var at=String(a.title||''),bt=String(b.title||'');var pre=0;while(pre<Math.min(at.length,bt.length)&&at[pre]===bt[pre])pre++;if(pre>=3){s+=pre;why.push('似たタイトル');}
+return{s:s,why:why.join('・')};}
+function related(it){var r=relOf(it);var all=(cachedVideos||[]).filter(function(x){return String(x.id)!==String(it.id)&&r.hide.indexOf(x.title)<0;});
+var pinned=r.pin.map(function(t){return all.find(function(x){return x.title===t;});}).filter(Boolean);
+var rest=all.filter(function(x){return pinned.indexOf(x)<0;}).map(function(x){var o=score(it,x);return{x:x,s:o.s,why:o.why};}).filter(function(o){return o.s>=5;}).sort(function(p,q){return q.s-p.s;}).slice(0,5);
+return pinned.map(function(x){return{x:x,why:'固定',pin:true};}).concat(rest);}
+async function saveRel(it,pin,hide){var rows=trk(it).filter(function(t){return !(t&&(t.section==='関連動画'||t.section==='関連動画（非表示）'));});
+pin.forEach(function(t){rows.push({title:t,section:'関連動画'});});hide.forEach(function(t){rows.push({title:t,section:'関連動画（非表示）'});});
+var v=Object.assign({},it,{tracks:JSON.stringify(rows)});var ok=await writeVideo(v,false);if(ok){it.tracks=v.tracks;var c=(cachedVideos||[]).find(function(x){return String(x.id)===String(it.id);});if(c)c.tracks=v.tracks;toastMsg('関連動画を保存しました');build(it);}else toastMsg('保存できませんでした');}
+function build(it){var old=document.getElementById('detailRelated');if(old)old.remove();
+var list=related(it);if(!list.length&&!isAdmin)return;
+var d=document.createElement('div');d.id='detailRelated';
+d.innerHTML='<div style="font-size:13px;font-weight:700;color:#b8486f;margin:4px 0 8px">関連動画</div><div style="background:#fffafc;border:1.5px solid #f3d3df;border-radius:12px;padding:6px 14px;margin-bottom:14px">'+
+list.map(function(o,i){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f3e1ea"><span data-rel="'+i+'" style="cursor:pointer"><span style="font-weight:700;color:#c95a88">'+esc(o.x.title)+'</span><br><span style="font-size:11px;color:#dc7fa0">'+esc(o.why)+'</span></span>'+(isAdmin?'<span><button type="button" data-pin="'+i+'" style="border:1px solid #f3d3df;background:#fff;color:#c95a88;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700">'+(o.pin?'固定中':'固定')+'</button> <button type="button" data-hide="'+i+'" style="border:1px solid #f3d3df;background:#fff;color:#c95a88;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700">外す</button></span>':'')+'</div>';}).join('')+
+(isAdmin?'<button type="button" id="relAdd" style="width:100%;margin:10px 0;border:1.5px dashed #f3d3df;background:#fff;color:#c95a88;border-radius:10px;padding:9px;font-weight:700">＋ 関連動画を追加</button>':'')+'</div>';
+var anchor=document.getElementById('detailSetlist');if(anchor&&anchor.parentNode)anchor.after(d);else{var n=document.getElementById('detailNote');if(n)n.after(d);}
+d.querySelectorAll('[data-rel]').forEach(function(el){el.addEventListener('click',function(){openDetailModal(list[+el.dataset.rel].x);});});
+d.querySelectorAll('[data-pin]').forEach(function(el){el.addEventListener('click',function(){var r=relOf(it);var t=list[+el.dataset.pin].x.title;if(r.pin.indexOf(t)<0)r.pin.push(t);saveRel(it,r.pin,r.hide);});});
+d.querySelectorAll('[data-hide]').forEach(function(el){el.addEventListener('click',function(){var r=relOf(it);var t=list[+el.dataset.hide].x.title;r.pin=r.pin.filter(function(x){return x!==t;});if(r.hide.indexOf(t)<0)r.hide.push(t);saveRel(it,r.pin,r.hide);});});
+var add=d.querySelector('#relAdd');if(add)add.addEventListener('click',function(){var t=prompt('関連動画のタイトルを入れてください');if(!t)return;var hit=(cachedVideos||[]).find(function(x){return x.title===t.trim();});if(!hit){toastMsg('そのタイトルのカードが見つかりません');return;}var r=relOf(it);if(r.pin.indexOf(hit.title)<0)r.pin.push(hit.title);r.hide=r.hide.filter(function(x){return x!==hit.title;});saveRel(it,r.pin,r.hide);});
+}
+var _o=openDetailModal;openDetailModal=function(it){var r=_o.apply(this,arguments);setTimeout(function(){try{build(it);}catch(e){}},50);return r;};
+/* 検索のもしかして */
+var _rl=renderList;renderList=function(){var r=_rl.apply(this,arguments);try{
+var old=document.getElementById('maybeBox');if(old)old.remove();
+if(!F.q)return r;var q=F.q.trim();if(q.length<2)return r;
+var shown=new Set([].map.call(document.querySelectorAll('#cardList [data-id]'),function(e){return e.dataset.id;}));
+var cand=(cachedVideos||[]).filter(function(x){return !shown.has(String(x.id));}).map(function(x){var t=String(x.title||'');var s=0;for(var i=0;i<q.length-1;i++){if(t.indexOf(q.substr(i,2))>=0)s++;}return{x:x,s:s};}).filter(function(o){return o.s>=2;}).sort(function(p,q2){return q2.s-p.s;}).slice(0,3);
+if(!cand.length)return r;
+var d=document.createElement('div');d.id='maybeBox';d.innerHTML='<div style="font-size:13px;font-weight:700;color:#b8486f;margin:4px 0 8px">もしかしてこれ？</div><div style="background:#fffafc;border:1.5px solid #f3d3df;border-radius:12px;padding:6px 14px;margin-bottom:14px">'+cand.map(function(o,i){return '<div data-mb="'+i+'" style="padding:11px 0;border-bottom:1px solid #f3e1ea;cursor:pointer;font-weight:700;color:#c95a88">'+esc(o.x.title)+'</div>';}).join('')+'</div>';
+var list=document.getElementById('cardList');list.parentNode.insertBefore(d,list);
+d.querySelectorAll('[data-mb]').forEach(function(el){el.addEventListener('click',function(){openDetailModal(cand[+el.dataset.mb].x);});});
+}catch(e){}return r;};
+})();
+</script>
 </body>
 </html>
