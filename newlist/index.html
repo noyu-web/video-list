@@ -1935,7 +1935,7 @@ const dist=typeof t==='string'?'none':t.dist||'none';
 const tdate=(typeof t==='string'?'':t.date||'')+(typeof t==='string'||!t.time?'':' '+t.time);
 const tmembers=typeof t==='string'?[]:(t.members||[]);
 const sec=typeof t==='string'?'':t.section||'';
-if(sec==='セットリスト')return;
+if(sec==='セットリスト'||sec.indexOf('関連動画')===0)return;
 if(sec !== currentSec) { flushSec(); currentSec=sec; }
 const badge=dist&&dist!=='none'?`<span class="exchange-badge ${dist==='ok'?'exchange-ok':'exchange-ng'} trk-ex">${distLabel[dist]}</span>`:'';
 const dp=typeof t==='string'?'':(t.date||''),tp=typeof t==='string'?'':(t.time||'');
