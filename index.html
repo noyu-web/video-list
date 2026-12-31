@@ -1415,7 +1415,7 @@ if(qMode==='and')ok=[...F.years].every(y=>ys.has(y));else F.years.forEach(y=>{if
 if(!ok)return false;
 }
 if(F.q){
-const _kt=new Set();try{parseTracks(item).forEach(t=>{const s=String(t.section||'');if(/音声|音源/.test(s)){_kt.add('#sound');_kt.add('#音声');}else if(/動画|映像/.test(s)){_kt.add('#movie');_kt.add('#動画');}else if(s){_kt.add('#other');_kt.add('#その他');}});}catch{}
+const _kt=new Set();try{parseTracks(item).forEach(t=>{const s=String(t.section||'');if(/音声|音源/.test(s)){_kt.add('#sound');_kt.add('#音声');}else if(/動画|映像/.test(s)){_kt.add('#movie');_kt.add('#動画');}else if(s){_kt.add('#other');_kt.add('#その他');}});try{const _gs=parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' ');if(/CD/.test(_gs)){_kt.add('#movie');_kt.add('#動画');_kt.add('#sound');_kt.add('#音声');}if(/DVD|Blu-ray|円盤/.test(_gs)){_kt.add('#movie');_kt.add('#動画');}}catch{}
 const hay=[[..._kt].join(' '),item.title,[].concat(item.members||[]).join(' '),item.note||'',parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' '),trackTitles(item),metaText(item),String(parseMeta(item).al||'')].join(' ');
 const hayF=fold(hay+" "+searchAliasText(hay));
 const segs=fold(F.q).split(/[|｜]/).map(x=>x.split(/\s+/).filter(Boolean)).filter(a=>a.length);
