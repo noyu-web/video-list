@@ -4539,13 +4539,13 @@ header{box-shadow:none!important;border-bottom:1px solid #d5d9e0!important}
 (function(){
 function trk(it){try{var a=JSON.parse(it.tracks||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
 function relOf(it){var p=[],h=[];trk(it).forEach(function(t){if(t&&t.section==='関連動画')p.push(t.title);if(t&&t.section==='関連動画（非表示）')h.push(t.title);});return{pin:p,hide:h};}
-function score(a,b){var s=0,why=[];var am=a.members||[],bm=b.members||[];var cm=am.filter(function(m){return bm.indexOf(m)>=0;});if(cm.length){s+=cm.length*3;}
+function score(a,b){var s=0,why=[];var am=a.members||[],bm=b.members||[];var cm=am.filter(function(m){return bm.indexOf(m)>=0;});if(cm.length&&cm.some(function(m){return m!=='SixTONES';})){s+=1;}
 try{var ag=parseGenres(a.genres||'').map(function(g){return g.genre+'/'+g.subgenre;});var bg=parseGenres(b.genres||'').map(function(g){return g.genre+'/'+g.subgenre;});if(ag.some(function(g){return bg.indexOf(g)>=0;})){s+=2;why.push('同じジャンル');}}catch(e){}
 var at=String(a.title||''),bt=String(b.title||'');var pre=0;while(pre<Math.min(at.length,bt.length)&&at[pre]===bt[pre])pre++;if(pre>=3){s+=pre;why.push('似たタイトル');}
 return{s:s,why:why.join('・')};}
-function related(it){var r=relOf(it);var all=(cachedVideos||[]).filter(function(x){return String(x.id)!==String(it.id)&&x.exchange!=='arch'&&r.hide.indexOf(x.title)<0;});
+function related(it){var r=relOf(it);try{var _lh=JSON.parse(localStorage.getItem('relHide')||'{}');(_lh[it.id]||[]).forEach(function(t){if(r.hide.indexOf(t)<0)r.hide.push(t);});}catch(e){}var all=(cachedVideos||[]).filter(function(x){return String(x.id)!==String(it.id)&&x.exchange!=='arch'&&r.hide.indexOf(x.title)<0;});
 var pinned=r.pin.map(function(t){return all.find(function(x){return x.title===t;});}).filter(Boolean);
-var rest=all.filter(function(x){return pinned.indexOf(x)<0;}).map(function(x){var o=score(it,x);return{x:x,s:o.s,why:o.why};}).filter(function(o){return o.s>=5;}).sort(function(p,q){return q.s-p.s;}).slice(0,5);
+var rest=all.filter(function(x){return pinned.indexOf(x)<0;}).map(function(x){var o=score(it,x);return{x:x,s:o.s,why:o.why};}).filter(function(o){return o.s>=5&&/似たタイトル|同じジャンル/.test(o.why);}).sort(function(p,q){return q.s-p.s;}).slice(0,5);
 return pinned.map(function(x){return{x:x,why:'固定',pin:true};}).concat(rest);}
 async function saveRel(it,pin,hide){var rows=trk(it).filter(function(t){return !(t&&(t.section==='関連動画'||t.section==='関連動画（非表示）'));});
 pin.forEach(function(t){rows.push({title:t,section:'関連動画'});});hide.forEach(function(t){rows.push({title:t,section:'関連動画（非表示）'});});
@@ -4559,7 +4559,7 @@ list.map(function(o,i){return '<div style="display:flex;justify-content:space-be
 var anchor=document.getElementById('detailSetlist');if(anchor&&anchor.parentNode)anchor.after(d);else{var n=document.getElementById('detailNote');if(n)n.after(d);}
 d.querySelectorAll('[data-rel]').forEach(function(el){el.addEventListener('click',function(){openDetailModal(list[+el.dataset.rel].x);});});
 d.querySelectorAll('[data-pin]').forEach(function(el){el.addEventListener('click',function(){var r=relOf(it);var t=list[+el.dataset.pin].x.title;if(r.pin.indexOf(t)<0)r.pin.push(t);saveRel(it,r.pin,r.hide);});});
-d.querySelectorAll('[data-hide]').forEach(function(el){el.addEventListener('click',function(){var r=relOf(it);var t=list[+el.dataset.hide].x.title;r.pin=r.pin.filter(function(x){return x!==t;});if(r.hide.indexOf(t)<0)r.hide.push(t);saveRel(it,r.pin,r.hide);});});
+d.querySelectorAll('[data-hide]').forEach(function(el){el.addEventListener('click',function(){var r=relOf(it);var t=list[+el.dataset.hide].x.title;r.pin=r.pin.filter(function(x){return x!==t;});if(r.hide.indexOf(t)<0)r.hide.push(t);try{var _lh=JSON.parse(localStorage.getItem('relHide')||'{}');_lh[it.id]=r.hide;localStorage.setItem('relHide',JSON.stringify(_lh));}catch(e){}build(it);saveRel(it,r.pin,r.hide);});});
 var add=d.querySelector('#relAdd');if(add)add.addEventListener('click',function(){var t=prompt('関連動画のタイトルを入れてください');if(!t)return;var hit=(cachedVideos||[]).find(function(x){return x.title===t.trim();});if(!hit){toastMsg('そのタイトルのカードが見つかりません');return;}var r=relOf(it);if(r.pin.indexOf(hit.title)<0)r.pin.push(hit.title);r.hide=r.hide.filter(function(x){return x!==hit.title;});saveRel(it,r.pin,r.hide);});
 }
 var _o=openDetailModal;openDetailModal=function(it){var r=_o.apply(this,arguments);setTimeout(function(){try{build(it);}catch(e){}},50);return r;};
