@@ -2817,7 +2817,7 @@ return gasGet({action:'getVideos',token}).then(data=>{if(Array.isArray(data)){ca
 }).catch(()=>{});}
 });
 async function deleteItem(id){
-if(!confirm('削除しますか？\nごみ箱に30日間残ります。'))return;
+if(window._delArm!==id){window._delArm=id;toastMsg('もう一度削除を押すと消えます（ごみ箱に30日）');return;}window._delArm=null;
 document.getElementById('cardList').innerHTML=loadingHTML('削除中');
 let delOk=false;
 try{const d=await gasWrite({action:'deleteVideo',data:'',id});delOk=!!(d&&d.ok);}catch{}
