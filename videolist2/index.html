@@ -4448,5 +4448,14 @@ d.querySelectorAll('[data-mb]').forEach(function(el){el.addEventListener('click'
 <script>
 document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#cmBtn'))return;setTimeout(function(){var l=document.getElementById('cmList');if(!l||document.getElementById('cmArch'))return;var d=document.createElement('div');d.className='cm-link cm-act';d.id='cmArch';d.innerHTML='<span>'+(window._archView?'アーカイブを閉じる':'アーカイブ')+'</span><span>›</span>';d.addEventListener('click',function(){document.getElementById('cmBg').classList.remove('on');window._archView=!window._archView;try{renderList();}catch(e){}});l.appendChild(d);},0);});
 </script>
+<script>
+(function(){var _od=openDetailModal;openDetailModal=function(it){_od.apply(this,arguments);setTimeout(function(){try{build(it);}catch(e){}},300);};
+function kindOf(sec){if(/音声|音源/.test(sec))return '音声';if(/動画|映像/.test(sec))return '動画';return 'その他';}
+function build(it){var box=document.getElementById('trkBox');if(!box||document.getElementById('trkKind'))return;var secs=[].slice.call(box.querySelectorAll('.trk-sec'));if(!secs.length)return;var kinds={};secs.forEach(function(s){kinds[kindOf(s.textContent)]=1;});if(Object.keys(kinds).length<2)return;
+var wrap=document.createElement('div');wrap.id='trkKind';wrap.style.cssText='display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap';
+['すべて','動画','音声','その他'].forEach(function(k){if(k!=='すべて'&&!kinds[k])return;var b=document.createElement('button');b.type='button';b.textContent=k;b.style.cssText='border:1px solid #f4c9d9;background:#fff;color:#c95a88;font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer';b.onclick=function(){[].forEach.call(wrap.children,function(x){x.style.background='#fff';x.style.color='#c95a88';});b.style.background='#e0558f';b.style.color='#fff';var cur='その他';[].forEach.call(box.children,function(el){if(el.classList&&el.classList.contains('trk-sec')){cur=kindOf(el.textContent);el.style.display=(k==='すべて'||cur===k)?'':'none';}else if(el.classList&&el.classList.contains('trk-row')){el.style.display=(k==='すべて'||cur===k)?'':'none';}});};wrap.appendChild(b);});
+box.parentNode.insertBefore(wrap,box);}
+})();
+</script>
 </body>
 </html>
