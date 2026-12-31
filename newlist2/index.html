@@ -4450,6 +4450,9 @@ box.parentNode.insertBefore(wrap,box);}
 <script>
 document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('#trkBox .trk-sec');if(!s)return;var closed=s.dataset.closed==='1';s.dataset.closed=closed?'':'1';var n=s.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('trk-sec'))){if(n.classList&&(n.classList.contains('trk-row')||n.tagName==='DETAILS'))n.style.display=closed?'':'none';n=n.nextElementSibling;}s.textContent=s.textContent.replace(/[▾▸]\s*$/,'')+(closed?' ▾':' ▸');});
 </script>
+<script>
+(function(){var _od=openDetailModal;openDetailModal=function(it){_od.apply(this,arguments);[200,800].forEach(function(ms){setTimeout(function(){var box=document.getElementById('trkBox');if(!box)return;[].forEach.call(box.querySelectorAll('.trk-sec'),function(s){if(s.dataset.closed)return;s.dataset.closed='1';if(!/[▾▸]\s*$/.test(s.textContent))s.textContent+=' ▸';var n=s.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('trk-sec'))){if(n.classList&&(n.classList.contains('trk-row')||n.tagName==='DETAILS'))n.style.display='none';n=n.nextElementSibling;}});},ms);});};})();
+</script>
 </body>
 </html>
 
