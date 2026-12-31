@@ -4447,6 +4447,9 @@ var wrap=document.createElement('div');wrap.id='trkKind';wrap.style.cssText='dis
 box.parentNode.insertBefore(wrap,box);}
 })();
 </script>
+<script>
+document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('#trkBox .trk-sec');if(!s)return;var closed=s.dataset.closed==='1';s.dataset.closed=closed?'':'1';var n=s.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('trk-sec'))){if(n.classList&&(n.classList.contains('trk-row')||n.tagName==='DETAILS'))n.style.display=closed?'':'none';n=n.nextElementSibling;}s.textContent=s.textContent.replace(/[▾▸]\s*$/,'')+(closed?' ▾':' ▸');});
+</script>
 </body>
 </html>
 
