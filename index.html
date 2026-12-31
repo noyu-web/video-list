@@ -1393,7 +1393,7 @@ if(genre&&!isOG(genre))return false;if(!grps.length)grps=Object.keys(c.otherMemb
 return grps.some(g=>((c.otherMembers&&c.otherMembers[g])||[]).some(n=>ms.includes(nz(n))));}catch{return false;}}
 function matchItem(item){try{return matchItem0(item);}catch(e){return false;}}
 function matchItem0(item){
-if(item.exchange==='arch'&&!isAdmin)return false;
+if(item.exchange==='arch'){if(!window._archView||!isAdmin)return false;}else if(window._archView)return false;
 if(currentSide==='st'){const gs0=parseGenres(item.genres||item.genre||'');const ms0=item.members||[];const hasST=ms0.some(m=>SIXTONES_MEMBERS.includes(m));if(gs0.some(g=>isOG(g.genre))&&!hasST)return false;}
 if(currentGenre==='すべて'&&currentSide==='og'&&currentKind!=='すべて'){const g0=parseGenres(item.genres||item.genre||'');if(currentKind==='__none'?g0.some(g=>g.genre===OGK):!g0.some(g=>g.genre===OGK&&g.subgenre===currentKind))return false;}
 if(currentGenre==='すべて'){const gs=parseGenres(item.genres||item.genre||'');const og=gs.some(g=>isOG(g.genre))||memGrpHit(item,null,'すべて');const st=gs.some(g=>!isOG(g.genre)&&g.genre!==OGK);if(currentSide==='og'?!og:(og&&!st))return false;}
@@ -4361,6 +4361,9 @@ var list=document.getElementById('cardList');list.parentNode.insertBefore(d,list
 d.querySelectorAll('[data-mb]').forEach(function(el){el.addEventListener('click',function(){openDetailModal(cand[+el.dataset.mb].x);});});
 }catch(e){}return r;};
 })();
+</script>
+<script>
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#cmBtn'))return;setTimeout(function(){var l=document.getElementById('cmList');if(!l||document.getElementById('cmArch'))return;var d=document.createElement('div');d.className='cm-link cm-act';d.id='cmArch';d.innerHTML='<span>'+(window._archView?'アーカイブを閉じる':'アーカイブ')+'</span><span>›</span>';d.addEventListener('click',function(){document.getElementById('cmBg').classList.remove('on');window._archView=!window._archView;try{renderList();}catch(e){}});l.appendChild(d);},0);});
 </script>
 </body>
 </html>
