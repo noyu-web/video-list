@@ -4543,7 +4543,7 @@ function score(a,b){var s=0,why=[];var am=a.members||[],bm=b.members||[];var cm=
 try{var ag=parseGenres(a.genres||'').map(function(g){return g.genre+'/'+g.subgenre;});var bg=parseGenres(b.genres||'').map(function(g){return g.genre+'/'+g.subgenre;});if(ag.some(function(g){return bg.indexOf(g)>=0;})){s+=2;why.push('同じジャンル');}}catch(e){}
 var at=String(a.title||''),bt=String(b.title||'');var pre=0;while(pre<Math.min(at.length,bt.length)&&at[pre]===bt[pre])pre++;if(pre>=3){s+=pre;why.push('似たタイトル');}
 return{s:s,why:why.join('・')};}
-function related(it){var r=relOf(it);var all=(cachedVideos||[]).filter(function(x){return String(x.id)!==String(it.id)&&r.hide.indexOf(x.title)<0;});
+function related(it){var r=relOf(it);var all=(cachedVideos||[]).filter(function(x){return String(x.id)!==String(it.id)&&x.exchange!=='arch'&&r.hide.indexOf(x.title)<0;});
 var pinned=r.pin.map(function(t){return all.find(function(x){return x.title===t;});}).filter(Boolean);
 var rest=all.filter(function(x){return pinned.indexOf(x)<0;}).map(function(x){var o=score(it,x);return{x:x,s:o.s,why:o.why};}).filter(function(o){return o.s>=5;}).sort(function(p,q){return q.s-p.s;}).slice(0,5);
 return pinned.map(function(x){return{x:x,why:'固定',pin:true};}).concat(rest);}
