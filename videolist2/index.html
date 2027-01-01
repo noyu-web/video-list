@@ -4223,7 +4223,7 @@ openDetailModal=function(it){_od3.apply(this,arguments);try{build(it);}catch(e){
 function build(it){
 var old=document.getElementById('trkMf');if(old)old.remove();{var _b0=document.getElementById('trkBox');if(_b0)_b0.classList.remove('trk-nomem');}
 var tr=[];try{tr=parseTracks(it);}catch(e){}
-if(tr.length<12)return;try{if(String(it.title||'').indexOf('バーチャル空間')<0&&parseGenres(it.genres||it.genre||'').some(function(g){return /円盤|配信関連/.test(g.genre||'');}))return;}catch(e){}
+if(tr.length<12)return;try{if(!/STock (バーチャル空間|諸々)/.test(String(it.title||''))&&parseGenres(it.genres||it.genre||'').some(function(g){return /円盤|配信関連/.test(g.genre||'');}))return;}catch(e){}
 var cnt={};tr.forEach(function(t){(t.members||[]).forEach(function(m){cnt[m]=(cnt[m]||0)+1;});});
 var ms=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];});
 if(ms.length<2)return;
@@ -4452,10 +4452,10 @@ d.querySelectorAll('[data-mb]').forEach(function(el){el.addEventListener('click'
 document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#cmBtn'))return;setTimeout(function(){var l=document.getElementById('cmList');if(!l||document.getElementById('cmArch'))return;var d=document.createElement('div');d.className='cm-link cm-act';d.id='cmArch';d.innerHTML='<span>'+(window._archView?'アーカイブを閉じる':'アーカイブ')+'</span><span>›</span>';d.addEventListener('click',function(){document.getElementById('cmBg').classList.remove('on');window._archView=!window._archView;try{renderList();}catch(e){}});l.appendChild(d);},0);});
 </script>
 <script>
-document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('#trkBox .trk-sec');if(!s)return;var _t=document.querySelector('#detailModal .modal-title,#detailTitle');if(!_t||_t.textContent.indexOf('バーチャル空間')<0)return;var closed=s.dataset.closed==='1';s.dataset.closed=closed?'':'1';var n=s.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('trk-sec'))){if(n.classList&&(n.classList.contains('trk-row')||n.tagName==='DETAILS'))n.style.display=closed?'':'none';n=n.nextElementSibling;}s.textContent=s.textContent.replace(/[▾▸]\s*$/,'')+(closed?' ▾':' ▸');});
+document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('#trkBox .trk-sec');if(!s)return;var _t=document.querySelector('#detailModal .modal-title,#detailTitle');if(!_t||!/STock (バーチャル空間|諸々)/.test(_t.textContent))return;var closed=s.dataset.closed==='1';s.dataset.closed=closed?'':'1';var n=s.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('trk-sec'))){if(n.classList&&(n.classList.contains('trk-row')||n.tagName==='DETAILS'))n.style.display=closed?'':'none';n=n.nextElementSibling;}s.textContent=s.textContent.replace(/[▾▸]\s*$/,'')+(closed?' ▾':' ▸');});
 </script>
 <script>
-(function(){var _od=openDetailModal;openDetailModal=function(it){_od.apply(this,arguments);if(!it||String(it.title||'').indexOf('バーチャル空間')<0)return;[200,800].forEach(function(ms){setTimeout(function(){var box=document.getElementById('trkBox');if(!box)return;[].forEach.call(box.querySelectorAll('.trk-sec'),function(s){if(s.dataset.closed)return;s.dataset.closed='1';if(!/[▾▸]\s*$/.test(s.textContent))s.textContent+=' ▸';var n=s.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('trk-sec'))){if(n.classList&&(n.classList.contains('trk-row')||n.tagName==='DETAILS'))n.style.display='none';n=n.nextElementSibling;}});},ms);});};})();
+(function(){var _od=openDetailModal;openDetailModal=function(it){_od.apply(this,arguments);if(!it||!/STock (バーチャル空間|諸々)/.test(String(it.title||'')))return;[200,800].forEach(function(ms){setTimeout(function(){var box=document.getElementById('trkBox');if(!box)return;[].forEach.call(box.querySelectorAll('.trk-sec'),function(s){if(s.dataset.closed)return;s.dataset.closed='1';if(!/[▾▸]\s*$/.test(s.textContent))s.textContent+=' ▸';var n=s.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('trk-sec'))){if(n.classList&&(n.classList.contains('trk-row')||n.tagName==='DETAILS'))n.style.display='none';n=n.nextElementSibling;}});},ms);});};})();
 </script>
 </body>
 </html>
