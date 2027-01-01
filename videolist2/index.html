@@ -1452,7 +1452,7 @@ if(qMode==='and')ok=[...F.years].every(y=>ys.has(y));else F.years.forEach(y=>{if
 if(!ok)return false;
 }
 if(F.q){
-const _kt=new Set();try{parseTracks(item).forEach(t=>{const s=String(t.section||'')+' '+String(t.title||'');if(/#movie|#動画/.test(s)){_kt.add('#movie');_kt.add('#動画');}if(/#sound|#音声/.test(s)){_kt.add('#sound');_kt.add('#音声');}if(/#other|#その他/.test(s)){_kt.add('#other');_kt.add('#その他');}if(/音声|音源/.test(s)){_kt.add('#sound');_kt.add('#音声');}else if(/動画|映像/.test(s)){_kt.add('#movie');_kt.add('#動画');}else if(s){_kt.add('#other');_kt.add('#その他');}});}catch{}try{const _gs=parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' ');if(/CD/.test(_gs)){_kt.add('#movie');_kt.add('#動画');_kt.add('#sound');_kt.add('#音声');}if(/DVD|Blu-ray|円盤/.test(_gs)){_kt.add('#movie');_kt.add('#動画');}}catch{}
+const _kt=new Set();try{parseTracks(item).forEach(t=>{const s=String(t.section||'')+' '+String(t.title||'')+' '+String(t.kind||'');if(/#movie|#動画/.test(s)){_kt.add('#movie');_kt.add('#動画');}if(/#sound|#音声/.test(s)){_kt.add('#sound');_kt.add('#音声');}if(/#other|#その他/.test(s)){_kt.add('#other');_kt.add('#その他');}if(/音声|音源/.test(s)){_kt.add('#sound');_kt.add('#音声');}else if(/動画|映像/.test(s)){_kt.add('#movie');_kt.add('#動画');}else if(s){_kt.add('#other');_kt.add('#その他');}});}catch{}try{const _gs=parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' ');if(/CD/.test(_gs)){_kt.add('#movie');_kt.add('#動画');_kt.add('#sound');_kt.add('#音声');}if(/DVD|Blu-ray|円盤/.test(_gs)){_kt.add('#movie');_kt.add('#動画');}}catch{}
 const hay=[[..._kt].join(' '),item.title,[].concat(item.members||[]).join(' '),item.note||'',parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' '),trackTitles(item),metaText(item),String(parseMeta(item).al||'')].join(' ');
 const hayF=fold(hay+" "+searchAliasText(hay));
 const segs=fold(F.q).split(/[|｜]/).map(x=>x.split(/\s+/).filter(Boolean)).filter(a=>a.length);
@@ -2477,7 +2477,7 @@ const schedules=item?schedUnion(item):[];
 window._openDates=schedules.map(s=>s.date);window._movedDates=[];schedules.filter(s=>isoDate(s.date)).forEach(s=>addDateGroup(s.date,s.times||[],s.info||{}));
 document.getElementById('tracksWrap').innerHTML='';
 const tracks=item&&item.tracks?JSON.parse(item.tracks||'[]'):[];
-window._trkInit=true;{const trf=parseMeta(item).tr||[];mergeDateRows(tracks).forEach(({t,ti})=>typeof t==='string'?addTrackRow(t,'none','',[],'',trf[ti]||{}):addTrackRow(String(t.title||''),t.dist||'none',t.date||'',t.members||[],t.section||'',trf[ti]||{},t.time||''));}window._trkInit=false;if(!document.querySelector('#tracksWrap .track-input'))addTrackRow();
+window._trkInit=true;{const trf=parseMeta(item).tr||[];mergeDateRows(tracks).forEach(({t,ti})=>typeof t==='string'?addTrackRow(t,'none','',[],'',trf[ti]||{}):addTrackRow(String(t.title||''),t.dist||'none',t.date||'',t.members||[],t.section||'',trf[ti]||{},t.time||'',t.kind||''));}window._trkInit=false;if(!document.querySelector('#tracksWrap .track-input'))addTrackRow();
 document.getElementById('editModal').classList.remove('hidden');
 setTimeout(()=>document.getElementById('editTitle').focus(),50);
 }
@@ -2502,7 +2502,7 @@ let x=a.slice(i,a.length-j),y=b.slice(i,b.length-j);if(!x||x.length>12||y.length
 if(x.length<2){const l=a.slice(Math.max(0,i-1),i),r1=a.slice(a.length-j,a.length-j+1),r2=b.slice(b.length-j,b.length-j+1);x=l+x+r1;y=l+y+r2;}
 const d=fixLoad();d[x]=y;try{localStorage.setItem(FIXK,JSON.stringify(d));}catch{}}
 function isoDate(v){v=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;if(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v)){const d=new Date(v);if(!isNaN(d))return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}{const m0=/^(\d{4}-\d{2}-\d{2})[T ]/.exec(v);if(m0)return m0[1];}const m=/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/.exec(v);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):'';}
-function addTrackRow(val='',dist='none',date='',members=[],section='',file={},time=''){
+function addTrackRow(val='',dist='none',date='',members=[],section='',file={},time='',kind=''){
 const _rawDate=String(date||'');date=isoDate(_rawDate);members=Array.isArray(members)?members:[];
 cfg=loadConfig();
 const wrap=document.getElementById('tracksWrap');
@@ -2548,7 +2548,7 @@ row.innerHTML=`
 <div style="margin-bottom:6px"><button type="button" class="btn-add-small tf-add">＋ファイル情報を追加（同じ日で時間違いなど）</button></div>
 </div>
 <div style="text-align:right;margin-bottom:4px"><button type="button" class="btn-add-small tm-all" style="padding:3px 10px;font-size:11px">全員を表示</button></div>
-<div class="track-members-wrap" style="display:flex;flex-wrap:wrap;gap:4px">${memberOptions}</div>`;
+<div class="track-members-wrap" style="display:flex;flex-wrap:wrap;gap:4px">${memberOptions}</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${['#movie','#sound','#other'].map(k=>`<span class="chip track-kind-chip${kind===k?' selected':''}" data-kind="${k}" style="font-size:11px;padding:3px 9px">${k}</span>`).join('')}</div>`;
 const addMore=(o={})=>{const b=document.createElement('div');b.className='tf-blk';b.style.cssText='border-top:1px dashed var(--pink-light);padding-top:6px;margin-bottom:6px';
 b.innerHTML=`<div style="display:flex;gap:6px;margin-bottom:5px"><input class="form-input tm-label" placeholder="ラベル（例 15:00 / 2本目）" value="${esc(o.label||'')}" style="flex:1;font-size:12px;padding:6px 8px"><button class="btn-remove" type="button">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><input class="form-input tm-res" placeholder="解像度" value="${esc(o.res||'')}" style="font-size:12px;padding:6px 8px"><input class="form-input tm-mp" placeholder="画素数（例 0.9MP）" value="${esc(o.mp||'')}" style="font-size:12px;padding:6px 8px"><input class="form-input tm-size" placeholder="容量（例 5GB）" value="${esc(o.size||'')}" style="font-size:12px;padding:6px 8px"><input class="form-input tm-dur" placeholder="長さ（例 01:23:45）" value="${esc(o.dur||'')}" style="font-size:12px;padding:6px 8px"><input class="form-input tm-loc" placeholder="保存場所" value="${esc(o.loc||'')}" style="grid-column:1/3;font-size:12px;padding:6px 8px"><input class="form-input tm-memo" placeholder="メモ（管理人のみ）" value="${esc(o.memo||'')}" style="grid-column:1/3;font-size:12px;padding:6px 8px"></div>`;
 b.querySelector('.btn-remove').onclick=()=>b.remove();row.querySelector('.tf-more').appendChild(b);};
@@ -2569,7 +2569,7 @@ row.querySelector('.tr-down').addEventListener('click',()=>{
 const next=row.nextElementSibling;
 if(next)row.parentNode.insertBefore(next,row);
 });
-row.querySelectorAll('.track-member-chip').forEach(c=>c.addEventListener('click',()=>{const on=!c.classList.contains('selected');row.querySelectorAll('.track-member-chip').forEach(x=>{if(x.dataset.member===c.dataset.member)x.classList.toggle('selected',on);});}));
+row.querySelectorAll('.track-kind-chip').forEach(c=>c.addEventListener('click',()=>{const on=!c.classList.contains('selected');row.querySelectorAll('.track-kind-chip').forEach(x=>x.classList.remove('selected'));if(on)c.classList.add('selected');}));row.querySelectorAll('.track-member-chip').forEach(c=>c.addEventListener('click',()=>{const on=!c.classList.contains('selected');row.querySelectorAll('.track-member-chip').forEach(x=>{if(x.dataset.member===c.dataset.member)x.classList.toggle('selected',on);});}));
 {const hd=row.firstElementChild;const body=document.createElement('div');body.className='trk-body';while(hd.nextSibling)body.appendChild(hd.nextSibling);
 const tg=document.createElement('button');tg.type='button';tg.className='trk-tg';tg.innerHTML='<span class="trk-sum"></span><span class="sec-c"></span>';
 row.appendChild(tg);row.appendChild(body);
@@ -2783,7 +2783,7 @@ const rawD=row.dataset.rawdate||'';
 const hasOther=tmv||(date&&date.value)||rawD||members.length||(sec&&sec.value)||Object.keys(fo).length||(dist&&dist.value&&dist.value!=='none');
 if(!input.value.trim()&&!hasOther)return null;
 _trackFiles.push(fo);
-return{title:input.value.trim(),time:tmv,dist:dist?dist.value:'none',date:(date&&date.value)?date.value:rawD,members,section:sec?sec.value:''};
+const _kc=row.querySelector('.track-kind-chip.selected');return{title:input.value.trim(),time:tmv,dist:dist?dist.value:'none',date:(date&&date.value)?date.value:rawD,members,section:sec?sec.value:'',kind:_kc?_kc.dataset.kind:''};
 }).filter(Boolean);
 }
 document.getElementById('addBtn').addEventListener('click',()=>openEditModal());
