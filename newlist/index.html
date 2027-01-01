@@ -4546,7 +4546,7 @@ return{s:s,why:why.join('・')};}
 function related(it){var r=relOf(it);try{var _lh=JSON.parse(localStorage.getItem('relHide')||'{}');(_lh[it.id]||[]).forEach(function(t){if(r.hide.indexOf(t)<0)r.hide.push(t);});}catch(e){}var all=(cachedVideos||[]).filter(function(x){return String(x.id)!==String(it.id)&&x.exchange!=='arch'&&r.hide.indexOf(x.title)<0;});
 var pinned=r.pin.map(function(t){return all.find(function(x){return x.title===t;});}).filter(Boolean);
 var rest=all.filter(function(x){return pinned.indexOf(x)<0;}).map(function(x){var o=score(it,x);return{x:x,s:o.s,why:o.why};}).filter(function(o){return o.s>=5&&/似たタイトル|同じジャンル/.test(o.why);}).sort(function(p,q){return q.s-p.s;}).slice(0,5);
-return pinned.map(function(x){return{x:x,why:'固定',pin:true};}).concat(rest);}
+return rest;}
 async function saveRel(it,pin,hide){var rows=trk(it).filter(function(t){return !(t&&(t.section==='関連動画'||t.section==='関連動画（非表示）'));});
 pin.forEach(function(t){rows.push({title:t,section:'関連動画'});});hide.forEach(function(t){rows.push({title:t,section:'関連動画（非表示）'});});
 var v=Object.assign({},it,{tracks:JSON.stringify(rows)});var ok=await writeVideo(v,false);if(ok){it.tracks=v.tracks;var c=(cachedVideos||[]).find(function(x){return String(x.id)===String(it.id);});if(c)c.tracks=v.tracks;toastMsg('関連動画を保存しました');build(it);}else toastMsg('保存できませんでした');}
