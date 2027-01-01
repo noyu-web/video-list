@@ -3332,6 +3332,33 @@ document.getElementById('healthList').innerHTML=_healthRows.map((r,i)=>`<button 
 document.getElementById('healthModal').classList.remove('hidden');
 }
 document.getElementById('healthBtn').addEventListener('click',openHealth);
+document.getElementById('bulkCleanBtn').addEventListener('click',async()=>{
+await loadVideos();
+const groups={'Snow Man':['岩本照','深澤辰哉','ラウール','渡辺翔太','向井康二','阿部亮平','目黒蓮','宮舘涼太','佐久間大介'],'Travis Japan':['宮近海斗','中村海人','七五三掛龍也','川島如恵留','吉澤閑也','松田元太','松倉海斗'],'SixTONES':['ジェシー','京本大我','松村北斗','髙地優吾','森本慎太郎','田中樹'],'なにわ男子':['西畑大吾','大西流星','道枝駿佑','高橋恭平','長尾謙杜','藤原丈一郎','大橋和也'],'Aぇ! group':['末澤誠也','正門良規','小島健','佐野晶哉','リチャード'],'Lil かんさい':['嶋﨑斗亜','西村拓哉','大西風雅','岡﨑彪太郎','當間琉巧'],'HiHi Jets':['髙橋優斗','井上瑞稀','橋本涼','猪狩蒼弥','作間龍斗'],'美少年':['藤井直樹','那須雄登','浮所飛貴','岩﨑大昇','佐藤龍我','金指一世'],'7 MEN 侍':['中村嶺亜','菅田琳寧','本髙克樹','佐々木大光','今野大輝','矢花黎'],'IMPACTors':['佐藤新','基俊介','鈴木大河','影山拓也','松井奏','横原悠毅','椿泰我']};
+let cards=0,rows=0;const targets=[];
+for(const v of (cachedVideos||[])){
+ const tracks=parseTracks(v);let changed=false;
+ const cardMembers=new Set(v.members||[]);
+ for(const t of tracks){
+  if(!t||typeof t==='string'||!Array.isArray(t.members))continue;
+  const before=t.members.slice();
+  for(const [g,mem] of Object.entries(groups)){
+   const has=mem.filter(m=>t.members.includes(m));
+   if(has.length>=mem.length-1&&has.length>=4){t.members=t.members.filter(m=>!mem.includes(m));if(!t.members.includes(g))t.members.push(g);}
+  }
+  if(String(t.section||'')!=='セットリスト')t.members=t.members.filter(m=>!cardMembers.has(m));
+  if(JSON.stringify(before)!==JSON.stringify(t.members)){changed=true;rows++;}
+ }
+ if(changed){cards++;targets.push({v,tracks});}
+}
+if(!targets.length){toastMsg('一括掃除の対象はありません');return;}
+if(!confirm(cards+'カード・'+rows+'行のタグを掃除します。カード全体と同じ行タグを外し、グループ全員の個人タグをグループタグ1つにします。よろしいですか？'))return;
+let ok=0,fail=0;
+for(const {v,tracks} of targets){let r=false;try{r=await writeVideo({...v,tracks:JSON.stringify(tracks)},false);}catch{}if(r)ok++;else fail++;toastMsg('掃除中 '+(ok+fail)+' / '+targets.length);}
+cachedVideos=null;await loadVideos(true);renderList();
+toastMsg(fail?('完了 '+ok+'件 / 失敗 '+fail+'件'):(ok+'カードを掃除しました'));
+});
+
 document.getElementById('fixObjBtn').addEventListener('click',async()=>{
 await loadVideos();
 const list=(window.cachedVideos||cachedVideos||[]).filter(v=>_brokenIds.has(String(v.id)));
