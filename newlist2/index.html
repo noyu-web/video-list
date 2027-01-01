@@ -3362,7 +3362,7 @@ for(const v of (cachedVideos||[])){
  if(changed){cards++;targets.push({v,tracks});}
 }
 if(!targets.length){toastMsg('一括掃除の対象はありません');return;}
-if(!confirm(cards+'カード・'+rows+'行のタグを掃除します。カード全体と同じ行タグを外し、グループ全員の個人タグをグループタグ1つにします。よろしいですか？'))return;
+if(window._bulkOk!==cards+'-'+rows){window._bulkOk=cards+'-'+rows;toastMsg(cards+'カード・'+rows+'行が対象です。もう一度「一括掃除」を押すと実行します');return;}window._bulkOk=null;
 let ok=0,fail=0;
 for(const {v,tracks} of targets){let r=false;try{r=await writeVideo({...v,tracks:JSON.stringify(tracks)},false);}catch{}if(r)ok++;else fail++;toastMsg('掃除中 '+(ok+fail)+' / '+targets.length);}
 cachedVideos=null;await loadVideos(true);renderList();
