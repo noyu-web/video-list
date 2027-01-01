@@ -3264,6 +3264,7 @@ return[
 {k:'nogenre',label:'ジャンル未設定',n:g.filter(x=>x.nogenre).length,act:()=>applyDiag('gaps','nogenre')},
 {k:'nosub',label:'小ジャンル未設定',n:g.filter(x=>x.nosub).length,act:()=>applyDiag('gaps','nosub')},
 {k:'nomember',label:'出演者なし',n:g.filter(x=>x.nomember).length,act:()=>applyDiag('gaps','nomember')},
+{k:'nokind',label:'#movieとかのタグなし',n:all.filter(it=>{try{return parseTracks(it).some(t=>t&&typeof t!=='string'&&String(t.section||'').indexOf('関連動画')!==0&&!t.kind);}catch{return false;}}).length,act:()=>applyDiag('gaps','nokind')},
 {k:'unreg',label:'未登録の出演者名（表記ゆれの可能性）',n:unreg,act:()=>{closeAllDiagModals();openMemberFix();}},
 {k:'dups',label:'同じタイトルの重複',n:dups,act:()=>{closeAllDiagModals();openDup();}},
 {k:'unchecked',label:'未確認（チェックなし）',n:unchecked,act:()=>applyDiag('chk','no')}
