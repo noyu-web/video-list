@@ -332,6 +332,18 @@ body.admin .prof-edit{display:block}
 <style>html,body,button,input,select,textarea{font-family:'Kiwi Maru','Hiragino Maru Gothic ProN','Kosugi Maru','Hiragino Sans',sans-serif!important}</style>
 
 <style id="wbCss">main,.modal,.sheet{word-break:keep-all;overflow-wrap:break-word;line-break:strict}.vg-m-tab,.vg-m-chip,.vg-m-btn,.vg-m-tag,.vg-m-ex,.vg-m-row b,.vg-m-row span,.vg-m-dt,.vg-m-sec span{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}.vg-m-tabs{flex-wrap:wrap}main textarea,main input,.modal textarea,.modal input{word-break:normal}</style>
+<style id="vgFitCss">
+.vg-track{padding:4px 12px 8px;gap:12px;scroll-padding:0 12px}
+.vg-slide{flex:0 0 100%;min-width:0;max-width:100%;scroll-snap-align:start;overflow:hidden}
+.vg-slide:last-child{margin-right:0}
+.vg-slide h2{counter-increment:vg}
+.vg-slide{counter-increment:none}
+.vg-slide h2:not(:first-of-type){margin-top:20px;padding-top:16px;border-top:1px dashed #f3dbe5}
+.vg-slide p,.vg-mock,.vg-m-row,.vg-m-tabs{min-width:0;max-width:100%}
+.vg-m-tab,.vg-m-chip{white-space:normal;overflow-wrap:anywhere;word-break:normal;max-width:100%}
+.vg-m-row{flex-wrap:wrap}
+.vg-m-row>*{min-width:0}
+</style>
 </head>
 <body>
 
@@ -441,11 +453,8 @@ body.admin .prof-edit{display:block}
     <div class="vg-m-row" style="margin-bottom:6px"><span class="vg-m-ex vg-ex3">要相談</span><span class="vg-m-note" style="margin:0">ご相談ください</span></div>
     <div class="vg-m-row"><span class="vg-m-ex vg-ex4">交換不可</span><span class="vg-m-note" style="margin:0">交換できません</span></div>
   </div>
-</section>
 
-<section class="vg-slide">
-  <div class="vg-ico"></div>
-  <h2>出演者タグで検索</h2>
+<h2>出演者タグで検索</h2>
   <p>出演者やグループのタグをタップすると、その人の出演作品だけに絞り込まれます。詳細ページのタグ（SixTONES以外の人やグループも）からも使えます。タグから開いた検索は、画面左下の「元の画面に戻る」で、元の画面に戻れます。</p>
   <div class="vg-mock">
     <span class="vg-m-chip vg-on">京本大我 ✕</span>
@@ -463,11 +472,8 @@ body.admin .prof-edit{display:block}
     <div class="vg-m-line" style="border-bottom:none">← スワイプ →　隣の作品へ</div>
     <div class="vg-m-sec" style="margin-top:8px;display:flex;justify-content:space-between"><span>‹ 前の作品</span><span>次の作品 ›</span></div>
   </div>
-</section>
 
-<section class="vg-slide">
-  <div class="vg-ico"></div>
-  <h2>検索ボタンで絞り込み</h2>
+<h2>検索ボタンで絞り込み</h2>
   <p>画面右上の「検索」ボタンを押すと、絞り込みの画面が開きます。条件を選ぶと、後ろの一覧がその場で変わります。</p>
   <div class="vg-mock">
     <div class="vg-m-row"><span class="vg-m-note" style="margin:0">タブのジャンルとあわせて使えます</span><span class="vg-m-btn">検索</span></div>
@@ -500,11 +506,8 @@ body.admin .prof-edit{display:block}
     ＝ 田中樹またはジェシーが出ている、2020年の作品
     <div class="vg-m-note">文字検索は、スペースで区切ると「すべて含む」で探します。</div>
   </div>
-</section>
 
-<section class="vg-slide">
-  <div class="vg-ico"></div>
-  <h2>条件を解除する</h2>
+<h2>条件を解除する</h2>
   <p>選んだ条件は一覧の上に表示されます。タップで1つずつ外せます。絞り込み画面の「リセット」で、まとめて解除できます。「リンク」を押すと、いまの条件のリンクをコピーできます。「◯件を表示」で画面を閉じます。</p>
   <div class="vg-mock">
     <span class="vg-m-chip vg-on">田中樹 ✕</span><span class="vg-m-chip vg-on">2020年 ✕</span><span class="vg-m-chip vg-on">交換可 ✕</span>
@@ -1224,12 +1227,20 @@ $('#codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode();}
   if(!track||!dots)return;
   const slides=track.querySelectorAll('.vg-slide');
   slides.forEach((_,i)=>{const d=document.createElement('div');d.className='vg-dot'+(i===0?' vg-on':'');dots.appendChild(d);});
+  function fit(i){const sl=slides[i];if(sl&&sl.offsetHeight)track.style.height=(sl.offsetHeight+12)+'px';}
   function update(){
     const s=slides[0];if(!s)return;
     let i=Math.round(track.scrollLeft/(s.offsetWidth+12));
     if(i>=slides.length)i=slides.length-1;
+    if(i<0)i=0;
     [...dots.children].forEach((d,k)=>d.classList.toggle('vg-on',k===i));
+    fit(i);
   }
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(update);
+  update();
+  window.addEventListener('resize',update);
+  if(window.ResizeObserver)new ResizeObserver(()=>update()).observe(track);
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act="guide-toggle"]'))setTimeout(update,50);});
   track.addEventListener('scroll',()=>window.requestAnimationFrame(update),{passive:true});
 })();
 
