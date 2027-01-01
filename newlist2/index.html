@@ -1483,7 +1483,7 @@ if(F.gaps.has('nometa')&&!hasMeta(item))hit=true;
 if(F.gaps.has('nokind')){try{if(parseTracks(item).some(t=>t&&typeof t!=='string'&&String(t.section||'').indexOf('関連動画')!==0&&!t.kind))hit=true;}catch{}}
 if(F.gaps.has('multidate')){try{const pr=parseTracks(item).filter(t=>t&&typeof t!=='string'&&t.date&&!t.title&&t.time);const sl=parseTracks(item).some(t=>t&&typeof t!=='string'&&String(t.section||'')==='セットリスト');if(sl&&pr.length>1)hit=true;}catch{}}
 if(F.gaps.has('blankrow')){try{if(parseTracks(item).some(t=>t&&typeof t!=='string'&&!t.title&&!t.date))hit=true;}catch{}}
-if(F.gaps.has('nodaterow')){try{if(parseTracks(item).some(t=>t&&typeof t!=='string'&&t.title&&!t.date&&String(t.section||'')!=='セットリスト'&&String(t.section||'').indexOf('関連動画')!==0&&!/^♪/.test(t.title)))hit=true;}catch{}}
+if(F.gaps.has('nodaterow')){try{const tr=parseTracks(item);const hasSL=tr.some(t=>t&&typeof t!=='string'&&String(t.section||'')==='セットリスト');if(!hasSL&&tr.some(t=>t&&typeof t!=='string'&&t.title&&!t.date&&String(t.section||'').indexOf('関連動画')!==0&&!/^♪/.test(t.title)))hit=true;}catch{}}
 if(!hit)return false;
 }
 if(F.fav.size&&!favSet.has(item.id))return false;
@@ -3333,7 +3333,7 @@ return[
 {k:'nokind',label:'#movieとかのタグなし',n:all.filter(it=>{try{return parseTracks(it).some(t=>t&&typeof t!=='string'&&String(t.section||'').indexOf('関連動画')!==0&&!t.kind);}catch{return false;}}).length,act:()=>applyDiag('gaps','nokind')},
 {k:'multidate',label:'公演日が複数あるカード',n:all.filter(it=>{try{const pr=parseTracks(it).filter(t=>t&&typeof t!=='string'&&t.date&&!t.title&&t.time);const sl=parseTracks(it).some(t=>t&&typeof t!=='string'&&String(t.section||'')==='セットリスト');return sl&&pr.length>1;}catch{return false;}}).length,act:()=>applyDiag('gaps','multidate')},
 {k:'blankrow',label:'空白行あり',n:all.filter(it=>{try{return parseTracks(it).some(t=>t&&typeof t!=='string'&&!t.title&&!t.date);}catch{return false;}}).length,act:()=>applyDiag('gaps','blankrow')},
-{k:'nodaterow',label:'日付なし行あり',n:all.filter(it=>{try{return parseTracks(it).some(t=>t&&typeof t!=='string'&&t.title&&!t.date&&String(t.section||'')!=='セットリスト'&&String(t.section||'').indexOf('関連動画')!==0&&!/^♪/.test(t.title));}catch{return false;}}).length,act:()=>applyDiag('gaps','nodaterow')},
+{k:'nodaterow',label:'日付なし行あり',n:all.filter(it=>{try{const tr=parseTracks(it);const hasSL=tr.some(t=>t&&typeof t!=='string'&&String(t.section||'')==='セットリスト');return !hasSL&&tr.some(t=>t&&typeof t!=='string'&&t.title&&!t.date&&String(t.section||'').indexOf('関連動画')!==0&&!/^♪/.test(t.title));}catch{return false;}}).length,act:()=>applyDiag('gaps','nodaterow')},
 {k:'unreg',label:'未登録の出演者名（表記ゆれの可能性）',n:unreg,act:()=>{closeAllDiagModals();openMemberFix();}},
 {k:'dups',label:'同じタイトルの重複',n:dups,act:()=>{closeAllDiagModals();openDup();}},
 {k:'unchecked',label:'未確認（チェックなし）',n:unchecked,act:()=>applyDiag('chk','no')}
