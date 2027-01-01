@@ -4111,7 +4111,7 @@ document.getElementById('rsBody').addEventListener('click',function(e){var c=e.t
 /* メニュー */
 var mb=document.getElementById('cmBtn');
 function item(id,label,fn){var l=document.getElementById('cmList');if(!l||document.getElementById(id))return;var d=document.createElement('div');d.className='cm-link cm-act';d.id=id;d.innerHTML='<span>'+label+'</span><span>›</span>';d.addEventListener('click',function(){document.getElementById('cmBg').classList.remove('on');fn();});l.insertBefore(d,l.querySelector('.cm-sec')||null);}
-if(mb)mb.addEventListener('click',function(){setTimeout(function(){item('cmRs','収録内容から探す',function(){rs.classList.add('on');rin.value='';runRs();setTimeout(function(){rin.focus();},50);});item('cmRc','最近開いた動画',openRc);},0);});
+if(mb)mb.addEventListener('click',function(){setTimeout(function(){item('cmRc','最近開いた動画',openRc);},0);});
 applyOshi();
 })();
 </script>
