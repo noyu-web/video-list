@@ -392,10 +392,10 @@ body.admin .prof-edit{display:block}
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>SixTONESとそれ以外を切り替え</h2>
-  <p>画面上部で「SixTONES」と「SixTONES以外」を切り替えます。その下のタブでジャンルを選ぶと、ジャンルによっては小ジャンルも出ます。さらに下の年のタブで、年ごとに絞れます。SixTONES以外では、グループ名の一覧と、種別のプルダウンでも絞り込めます。</p>
+  <p>画面上部で「SixTONES」と「SixTONES以外」を切り替えます。その下の文字タブでジャンル（配信・円盤・テレビ・ドラマ・映画・ラジオ・FCなど）を選ぶと、ジャンルによっては小ジャンルも出ます。さらに下の年のタブで、年ごとに絞れます。SixTONES以外では、デビュー組・ジュニア・他界隈の分け方とグループ名、ジャンルの行でも絞り込めます。</p>
   <div class="vg-mock">
     <div class="vg-m-row" style="justify-content:space-around;border-bottom:1px solid #f3dbe5;padding-bottom:6px;margin-bottom:6px"><b style="color:#e8749a">SixTONES</b><span style="border-left:1px solid #f3dbe5;height:16px"></span><span style="color:#9aa0aa;font-weight:700">SixTONES以外</span></div>
-    <div class="vg-m-tabs"><span class="vg-m-tab vg-on">配信関連</span><span class="vg-m-tab">円盤</span><span class="vg-m-tab">テレビ番組</span><span class="vg-m-tab">ドラマ・映画・舞台関連</span><span class="vg-m-tab">Radio</span></div>
+    <div class="vg-m-tabs"><span class="vg-m-tab vg-on">すべて</span><span class="vg-m-tab">配信</span><span class="vg-m-tab">円盤</span><span class="vg-m-tab">テレビ</span><span class="vg-m-tab">ドラマ・映画</span><span class="vg-m-tab">ラジオ</span><span class="vg-m-tab">FC</span></div>
     <div class="vg-m-tabs" style="margin-top:6px"><span class="vg-m-tab vg-on">すべて</span><span class="vg-m-tab">ISLAND TV</span><span class="vg-m-tab">Johnnys online・FAMILY CLUB online</span></div>
     <div class="vg-m-tabs" style="margin-top:6px"><span class="vg-m-tab vg-on">すべて</span><span class="vg-m-tab">2010年</span><span class="vg-m-tab">2015年</span><span class="vg-m-tab">2019年</span></div>
   </div>
@@ -404,7 +404,7 @@ body.admin .prof-edit{display:block}
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>一覧と詳細の見方</h2>
-  <p>一覧では、1件ずつ、タイトル・出演者のタグ・交換の可否が表示されます。作品をタップすると詳細ページが開き、「戻る」で一覧に戻れます。ハートはお気に入りです。詳細ページでは、上から交換の可否、収録内容、メモの順に並び、一番下に出演者のタグが付きます。</p>
+  <p>一覧では、1件ずつ、タイトル・出演者のタグ・交換の可否が表示されます。作品をタップすると詳細ページが開き、「戻る」で一覧に戻れます。ハートはお気に入りです。詳細ページでは、上から交換の可否、配信・発売日、収録内容の順に並び、セットリストや関連動画がある作品はその下に出ます。一番下に出演者のタグが付きます。</p>
   <div class="vg-mock">
       <div class="vg-m-card" style="border:none;border-bottom:1px solid #f3dbe5;border-radius:0;background:none;padding-left:0;padding-right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div>こっから<br><span class="vg-m-tag">SixTONES</span></div><span class="vg-m-ex">交換可</span></div>
       <div class="vg-m-arrow">▼ タップすると、詳細ページが開きます</div>
@@ -484,6 +484,7 @@ body.admin .prof-edit{display:block}
     <div class="vg-m-lbl">ジャンル名</div><span class="vg-m-chip vg-on">円盤</span><span class="vg-m-chip">配信関連</span>
     <div class="vg-m-lbl">出演者</div><span class="vg-m-chip vg-on">田中樹</span><span class="vg-m-chip">ジェシー</span>
     <div class="vg-m-lbl">年代</div><span class="vg-m-chip vg-on">2020年</span><span class="vg-m-chip">2021年</span>
+    <div class="vg-m-lbl">種類</div><span class="vg-m-chip">#movie</span><span class="vg-m-chip">#sound</span><span class="vg-m-chip">#other</span>
     <div class="vg-m-lbl">交換の可否</div><span class="vg-m-chip vg-on">交換可</span><span class="vg-m-chip">交換不可</span>
     <div class="vg-m-lbl">絞り込み</div><span class="vg-m-chip">新着のみ</span><span class="vg-m-chip">お気に入りのみ</span>
   </div>
@@ -513,7 +514,7 @@ body.admin .prof-edit{display:block}
 <section class="vg-slide">
   <div class="vg-ico"></div>
   <h2>並び替えとお気に入り</h2>
-  <p>「デフォルト」は並べ替え済みの順で、まだ並べていない作品は新しい順に先頭へ出ます。ほかに、50音順・登録（新しい順／古い順）・公演日（新しい順／古い順）・交換可優先・収録日タイムライン・シリーズでまとめる・収録内容の多い順を選べます。収録日タイムラインは、収録内容の日付も含めて、年月ごとに区切って並びます。「未入力」のプルダウンでは、日付・出演者・収録内容・ファイル情報がない作品を探せます。ハートを押した作品は「お気に入り」でまとめて見られます。</p>
+  <p>「デフォルト」は並べ替え済みの順で、まだ並べていない作品は新しい順に先頭へ出ます。ほかに、50音順・登録（新しい順／古い順）・公演日（新しい順／古い順）・交換可優先・収録日タイムライン・収録内容の多い順を選べます。「メンバー」のプルダウンでは、選んだ人の出演作品だけに絞れます。収録日タイムラインは、収録内容の日付も含めて、年月ごとに区切って並びます。「未入力」のプルダウンでは、日付・出演者・収録内容・ファイル情報がない作品を探せます。ハートを押した作品は「お気に入り」でまとめて見られます。</p>
   <div class="vg-mock">
     <div class="vg-m-row"><span class="vg-m-chip vg-on" style="margin:0">デフォルト</span><span class="vg-m-chip" style="margin:0">お気に入り</span></div>
   </div>
