@@ -1022,7 +1022,7 @@ if(!(d&&d.error==='unauthorized'))failMsg('設定の保存');
 }
 let qMode='or';
 let currentDecade='すべて';let memberFilter='';let isAdmin=false,token='',currentGenre='すべて',currentSide='st',currentSubgenre='すべて',editingId=null,cachedVideos=null,cbIdx=0,sortOrder='default';
-const F={q:'',genres:new Set(),members:new Set(),years:new Set(),ex:new Set(),fresh:new Set(),gaps:new Set(),chk:new Set(),fav:new Set()};
+const F={q:'',genres:new Set(),members:new Set(),years:new Set(),ex:new Set(),fresh:new Set(),gaps:new Set(),chk:new Set(),fav:new Set(),kind:new Set()};
 const CHECK_LIST='1';
 const checkedSet=new Set();let checksLoaded=false;
 function saveChecksCache(){try{localStorage.setItem('checks_ls_'+CHECK_LIST,JSON.stringify([...checkedSet]));}catch{}}
@@ -1463,6 +1463,7 @@ const ys=getYearsOf(item);let ok=false;
 if(qMode==='and')ok=[...F.years].every(y=>ys.has(y));else F.years.forEach(y=>{if(ys.has(y))ok=true;});
 if(!ok)return false;
 }
+if(F.kind&&F.kind.size){const _ks=new Set();try{parseTracks(item).forEach(t=>{const s2=String(t.section||'')+' '+String(t.title||'')+' '+String(t.kind||'');if(/#movie|#動画|動画|映像/.test(s2))_ks.add('#movie');if(/#sound|#音声|音声|音源/.test(s2))_ks.add('#sound');if(/#other|#その他/.test(s2)||(t.section&&!/動画|映像|音声|音源/.test(s2)))_ks.add('#other');});const _g2=parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' ');if(/CD/.test(_g2)){_ks.add('#movie');_ks.add('#sound');}if(/DVD|Blu-ray|円盤/.test(_g2))_ks.add('#movie');}catch{}if(qMode==='and'?![...F.kind].every(x=>_ks.has(x)):![...F.kind].some(x=>_ks.has(x)))return false;}
 if(F.q){
 const _kt=new Set();try{parseTracks(item).forEach(t=>{const s=String(t.section||'')+' '+String(t.title||'')+' '+String(t.kind||'');if(/#movie|#動画/.test(s)){_kt.add('#movie');_kt.add('#動画');}if(/#sound|#音声/.test(s)){_kt.add('#sound');_kt.add('#音声');}if(/#other|#その他/.test(s)){_kt.add('#other');_kt.add('#その他');}if(/音声|音源/.test(s)){_kt.add('#sound');_kt.add('#音声');}else if(/動画|映像/.test(s)){_kt.add('#movie');_kt.add('#動画');}else if(s){_kt.add('#other');_kt.add('#その他');}});}catch{}try{const _gs=parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' ');if(/CD/.test(_gs)){_kt.add('#movie');_kt.add('#動画');_kt.add('#sound');_kt.add('#音声');}if(/DVD|Blu-ray|円盤/.test(_gs)){_kt.add('#movie');_kt.add('#動画');}}catch{}
 const hay=[[..._kt].join(' '),item.title,[].concat(item.members||[]).join(' '),item.note||'',parseGenres(item.genres||item.genre||'').map(g=>g.genre+' '+(g.subgenre||'')).join(' '),trackTitles(item),metaText(item),String(parseMeta(item).al||'')].join(' ');
@@ -1563,6 +1564,7 @@ secHTML('ジャンル名','複数選択可','<div class="chips-grid">'+genres.ma
 secHTML('出演者','複数選択可'+(isAdmin?'・管理者は名前の追加/削除ができます':''),'<div class="chips-grid">'+sixt.map(m=>chipHTML('members',m)).join('')+'</div>'+(groupHTML?'<details class="fs-others fs-l1" data-g="__og"'+((openG.has('__og')||[...F.members].some(n=>!sixt.includes(n)))?' open':'')+'><summary>SixTONES以外</summary><div class="chips-grid">'+groups.map(g=>chipHTML('members',g)).join('')+'</div>'+groupHTML+'</details>':''))+
 secHTML('年代','複数選択可',years.length?'<div class="chips-grid">'+years.map(y=>chipHTML('years',y,y+'年')).join('')+'</div>':'<div style="font-size:12px;color:var(--gray)">日付データがありません</div>')+
 secInl('交換の可否','<div class="chips-grid">'+['ok','partial','consult','ng'].map(v=>chipHTML('ex',v,exchangeLabel(v))).join('')+'</div>')+
+secInl('種類','<div class="chips-grid">'+['#movie','#sound','#other'].map(v=>chipHTML('kind',v)).join('')+'</div>')+
 secInl('絞り込み','<div class="chips-grid">'+chipHTML('fresh','new','新着のみ')+chipHTML('fav','yes','お気に入りのみ')+'</div>')+
 (isAdmin?secInl('未設定','<div class="chips-grid">'+chipHTML('gaps','nogenre','ジャンル未設定')+chipHTML('gaps','nosub','小ジャンル未設定')+chipHTML('gaps','nometa','ファイル情報なし')+chipHTML('gaps','nomember','出演者なし')+'</div>'):'')+
 (isAdmin?secInl('確認状況','<div class="chips-grid">'+chipHTML('chk','yes','確認済み')+chipHTML('chk','no','未確認')+'</div>'):'');
