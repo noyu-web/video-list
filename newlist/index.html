@@ -2425,7 +2425,7 @@ const schedules=item?schedUnion(item):[];
 window._openDates=schedules.map(s=>s.date);window._movedDates=[];schedules.filter(s=>isoDate(s.date)).forEach(s=>addDateGroup(s.date,s.times||[],s.info||{}));
 document.getElementById('tracksWrap').innerHTML='';
 const tracks=item&&item.tracks?JSON.parse(item.tracks||'[]'):[];
-window._trkInit=true;{const trf=parseMeta(item).tr||[];mergeDateRows(tracks).forEach(({t,ti})=>typeof t==='string'?addTrackRow(t,'none','',[],'',trf[ti]||{}):addTrackRow(String(t.title||''),t.dist||'none',t.date||'',t.members||[],t.section||'',trf[ti]||{},t.time||'',t.kind||''));}window._trkInit=false;if(!document.querySelector('#tracksWrap .track-input'))addTrackRow();
+window._trkInit=true;{const trf=parseMeta(item).tr||[];window._relRows=tracks.filter(t=>t&&typeof t!=='string'&&String(t.section||'').indexOf('関連動画')===0);mergeDateRows(tracks).forEach(({t,ti})=>{if(t&&typeof t!=='string'&&String(t.section||'').indexOf('関連動画')===0)return;return typeof t==='string'?addTrackRow(t,'none','',[],'',trf[ti]||{}):addTrackRow(String(t.title||''),t.dist||'none',t.date||'',t.members||[],t.section||'',trf[ti]||{},t.time||'',t.kind||'');});}window._trkInit=false;if(!document.querySelector('#tracksWrap .track-input'))addTrackRow();
 document.getElementById('editModal').classList.remove('hidden');
 setTimeout(()=>document.getElementById('editTitle').focus(),50);
 }
@@ -2756,7 +2756,7 @@ const members=[
 ];
 const genres=getSelectedGenres();
 let schedules=getSchedules(),schInfo=getSchedInfo();
-const tracks=getTracks();
+const tracks=getTracks().concat(window._relRows||[]);
 let _sdel=[];
 {const gi=getSchedInfo();const raw=getSchedules();const mp=new Map(),arr=[];
 raw.forEach((x,i)=>{const inf=gi[i]||{};const e=mp.get(x.date);if(!e){const n={s:{date:x.date,times:x.times.slice()},i:inf};mp.set(x.date,n);arr.push(n);}else{x.times.forEach(t=>{if(!e.s.times.includes(t))e.s.times.push(t);});if(!Object.keys(e.i).length)e.i=inf;}});
